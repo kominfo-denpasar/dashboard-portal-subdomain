@@ -1,555 +1,536 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monev SPBE — Dashboard Audit Website OPD & Kelurahan Kota Denpasar</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-  </style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
-
-  <!-- Navbar -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 font-bold text-lg">
-          SP
-        </div>
-        <div>
-          <h1 class="text-lg font-bold tracking-tight text-white">Monev Website OPD & Kelurahan</h1>
-          <p class="text-xs text-slate-400">Tim Aplikasi SPBE • Diskominfos Kota Denpasar</p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="lastSyncBadge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">
-          Update: Memuat...
-        </span>
-        <button onclick="openConfigModal()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
-          ⚙️ Koneksi NocoDB
-        </button>
-        <button onclick="loadDashboardData()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition">
-          ↻ Refresh
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- Banner Info Mode -->
-    <div id="demoBanner" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-center justify-between gap-4">
-      <span><strong>Mode Pratinjau (Data Sampel):</strong> Menampilkan contoh data NocoDB Anda. Klik <strong>⚙️ Koneksi NocoDB</strong> untuk menghubungkan langsung ke API NocoDB kantor.</span>
-      <button onclick="openConfigModal()" class="underline font-semibold whitespace-nowrap">Hubungkan API</button>
-    </div>
-
-    <!-- KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Subdomain</p>
-        <div class="mt-2 flex items-baseline justify-between">
-          <h2 id="kpiTotal" class="text-3xl font-bold text-white">0</h2>
-          <span id="kpiKategoriSummary" class="text-xs text-slate-400">OPD & Kelurahan</span>
-        </div>
-        <p class="mt-2 text-xs text-slate-500">Terpantau aktif di master NocoDB</p>
-      </div>
-
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Uptime & SSL Valid</p>
-        <div class="mt-2 flex items-baseline justify-between">
-          <h2 id="kpiUptime" class="text-3xl font-bold text-emerald-400">0%</h2>
-          <span id="kpiUptimeDetail" class="text-xs text-emerald-400/80">0 / 0 Ok</span>
-        </div>
-        <p class="mt-2 text-xs text-slate-500">HTTP/HTTPS & Sertifikat aktif</p>
-      </div>
-
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Adopsi CMS Denpasar</p>
-        <div class="mt-2 flex items-baseline justify-between">
-          <h2 id="kpiCms" class="text-3xl font-bold text-indigo-400">0</h2>
-          <span id="kpiNonCms" class="text-xs text-slate-400">0 Non-CMS</span>
-        </div>
-        <p class="mt-2 text-xs text-slate-500">Standar template CMS Kota Denpasar</p>
-      </div>
-
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Kelengkapan Standar</p>
-        <div class="mt-2 flex items-baseline justify-between">
-          <h2 id="kpiCompliance" class="text-3xl font-bold text-amber-400">0%</h2>
-          <span id="kpiComplianceDetail" class="text-xs text-slate-400">0 / 0 Lengkap</span>
-        </div>
-        <p class="mt-2 text-xs text-slate-500">Visi Misi + Struktur Org + SPP &gt; 0</p>
-      </div>
-    </section>
-
-    <!-- Charts Section -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Donut Chart -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between">
-        <div>
-          <h3 class="text-sm font-semibold text-white">Kepatuhan Kelengkapan CMS</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Evaluasi Visi Misi, Struktur Organisasi &amp; SPP</p>
-        </div>
-        <div class="relative h-60 my-4 flex items-center justify-center">
-          <canvas id="complianceChart"></canvas>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-center text-xs border-t border-slate-800 pt-3">
-          <div>
-            <span class="block text-emerald-400 font-bold text-base" id="statLengkap">0</span>
-            <span class="text-slate-400">Lengkap (3/3)</span>
-          </div>
-          <div>
-            <span class="block text-amber-400 font-bold text-base" id="statSebagian">0</span>
-            <span class="text-slate-400">Kurang Sebagian</span>
-          </div>
-          <div>
-            <span class="block text-rose-400 font-bold text-base" id="statKosong">0</span>
-            <span class="text-slate-400">Non-CMS / Kosong</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bar Chart SPP -->
-      <div class="lg:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-semibold text-white">Jumlah Standar Pelayanan Publik (SPP) per Subdomain</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Diambil dari struktur menu <code class="text-indigo-300">/sitemap</code> masing-masing portal</p>
-          </div>
-          <span class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 self-start">Top 12 Subdomain</span>
-        </div>
-        <div class="relative h-72 mt-4">
-          <canvas id="sppChart"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- Data Table Section -->
-    <section class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
-      <div class="p-5 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h3 class="text-base font-semibold text-white">Rincian Hasil Audit Subdomain</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Klik angka SPP untuk melihat daftar layanan publik yang terdeteksi</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs">
-            <button onclick="setFilter('all')" id="tab-all" class="filter-tab px-3 py-1.5 rounded-md bg-indigo-600 text-white font-medium">Semua</button>
-            <button onclick="setFilter('issue')" id="tab-issue" class="filter-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white">Perlu Tindak Lanjut</button>
-            <button onclick="setFilter('complete')" id="tab-complete" class="filter-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white">Lengkap</button>
-          </div>
-
-          <select id="categoryFilter" onchange="renderTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
-            <option value="ALL">Semua Kategori</option>
-          </select>
-
-          <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari subdomain..." class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-56" />
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <th class="py-3.5 px-4">Subdomain</th>
-              <th class="py-3.5 px-3">Kategori</th>
-              <th class="py-3.5 px-3">Akses &amp; SSL</th>
-              <th class="py-3.5 px-3 text-center">CMS</th>
-              <th class="py-3.5 px-3 text-center">Visi Misi</th>
-              <th class="py-3.5 px-3 text-center">Struktur Org</th>
-              <th class="py-3.5 px-3 text-center">Jumlah SPP</th>
-              <th class="py-3.5 px-3">Update Berita</th>
-              <th class="py-3.5 px-4 text-right">Audit Terakhir</th>
-            </tr>
-          </thead>
-          <tbody id="auditTableBody" class="divide-y divide-slate-800/80 text-xs">
-            <!-- Diisi otomatis via JS -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Modal Detail SPP -->
-  <div id="sppModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-3">
-        <div>
-          <h4 id="sppModalTitle" class="text-sm font-bold text-white">Daftar Standar Pelayanan Publik</h4>
-          <p id="sppModalSubtitle" class="text-xs text-slate-400 mt-0.5"></p>
-        </div>
-        <button onclick="closeSppModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
-      </div>
-      <div id="sppModalContent" class="mt-4 max-h-72 overflow-y-auto space-y-2 text-xs text-slate-200"></div>
-      <div class="mt-5 flex justify-end">
-        <button onclick="closeSppModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Konfigurasi NocoDB -->
-  <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h4 class="text-sm font-bold text-white">Konfigurasi API NocoDB Kantor</h4>
-        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block text-slate-400 mb-1">Base URL NocoDB</label>
-          <input id="cfgUrl" type="text" placeholder="https://nocodb.denpasarkota.go.id" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Table ID (audit_portal_subdomain_opd)</label>
-          <input id="cfgTableId" type="text" placeholder="m1a2b3c4d5e6f7g" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">API Token (xc-token)</label>
-          <input id="cfgToken" type="password" placeholder="Masukkan xc-token NocoDB" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
-        </div>
-      </div>
-      <div class="flex items-center justify-between pt-2">
-        <button onclick="resetToDemo()" class="text-xs text-slate-400 hover:text-amber-300 underline">Gunakan Data Sampel</button>
-        <div class="flex gap-2">
-          <button onclick="closeConfigModal()" class="px-3 py-2 rounded-lg bg-slate-800 text-xs text-slate-300">Batal</button>
-          <button onclick="saveConfig()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Simpan &amp; Muat</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // Data sampel sesuai tangkapan layar NocoDB Anda
-    const SAMPLE_DATA = [
-      {
-        domain: "kominfostatistik.denpasarkota.go.id",
-        kategori: "OPD",
-        timestamp: "2026-12-11 08:22",
-        HTTP: "Ok",
-        HTTPS: "Ok",
-        ACESSIBLE: "Ok",
-        NEWS_LINK_COUNT: 4,
-        LATEST_UPDATE_NEWS: "-",
-        LATEST_UPDATE_NEWS_DAYS_AGO: null,
-        IS_CMS: "YES",
-        HAVE_VISMIS: "YES",
-        HAVE_STRUKORG: "YES",
-        SPP_COUNT: 5,
-        SPP: "Layanan Informasi Publik; Layanan Pengaduan SP4N-LAPOR!; Layanan Permohonan Subdomain; Layanan Rekomendasi Aplikasi; Layanan Fasilitasi TTE",
-        LATEST_NEWS_URL: "-"
-      },
-      {
-        domain: "bappeda.denpasarkota.go.id",
-        kategori: "OPD",
-        timestamp: "2026-12-11 08:22",
-        HTTP: "Ok",
-        HTTPS: "Ok",
-        ACESSIBLE: "Ok",
-        NEWS_LINK_COUNT: 4,
-        LATEST_UPDATE_NEWS: "-",
-        LATEST_UPDATE_NEWS_DAYS_AGO: null,
-        IS_CMS: "YES",
-        HAVE_VISMIS: "YES",
-        HAVE_STRUKORG: "YES",
-        SPP_COUNT: 0,
-        SPP: "-",
-        LATEST_NEWS_URL: "-"
-      },
-      {
-        domain: "bkpsdm.denpasarkota.go.id",
-        kategori: "OPD",
-        timestamp: "2026-12-11 08:22",
-        HTTP: "Ok",
-        HTTPS: "Ok",
-        ACESSIBLE: "Ok",
-        NEWS_LINK_COUNT: 4,
-        LATEST_UPDATE_NEWS: "-",
-        LATEST_UPDATE_NEWS_DAYS_AGO: null,
-        IS_CMS: "YES",
-        HAVE_VISMIS: "NO",
-        HAVE_STRUKORG: "YES",
-        SPP_COUNT: 4,
-        SPP: "Pelayanan Bidang Kinerja dan Disiplin; Pelayanan Mutasi dan Promosi; Pelayanan Pengadaan dan Pemberhentian; Pelayanan Pengembangan Kompetensi",
-        LATEST_NEWS_URL: "-"
-      },
-      {
-        domain: "bpkad.denpasarkota.go.id",
-        kategori: "OPD",
-        timestamp: "2026-12-11 08:22",
-        HTTP: "Ok",
-        HTTPS: "Ok",
-        ACESSIBLE: "Ok",
-        NEWS_LINK_COUNT: 4,
-        LATEST_UPDATE_NEWS: "-",
-        LATEST_UPDATE_NEWS_DAYS_AGO: null,
-        IS_CMS: "YES",
-        HAVE_VISMIS: "YES",
-        HAVE_STRUKORG: "YES",
-        SPP_COUNT: 16,
-        SPP: "Profil PPID; Dasar Hukum PPID; Maklumat Pelayanan; Standar Pelayanan Pengelolaan Aset; Standar Pelayanan Perbendaharaan; Standar Pelayanan Anggaran",
-        LATEST_NEWS_URL: "-"
-      }
-    ];
-
-    let allRows = [];
-    let activeFilter = 'all';
-    let complianceChartInstance = null;
-    let sppChartInstance = null;
-
-    function getConfig() {
-      return {
-        url: localStorage.getItem('nocodb_url') || '',
-        tableId: localStorage.getItem('nocodb_table_id') || '',
-        token: localStorage.getItem('nocodb_token') || ''
-      };
-    }
-
-    function openConfigModal() {
-      const cfg = getConfig();
-      document.getElementById('cfgUrl').value = cfg.url;
-      document.getElementById('cfgTableId').value = cfg.tableId;
-      document.getElementById('cfgToken').value = cfg.token;
-      document.getElementById('configModal').classList.remove('hidden');
-    }
-
-    function closeConfigModal() {
-      document.getElementById('configModal').classList.add('hidden');
-    }
-
-    function saveConfig() {
-      localStorage.setItem('nocodb_url', document.getElementById('cfgUrl').value.trim().replace(/\/+$/, ''));
-      localStorage.setItem('nocodb_table_id', document.getElementById('cfgTableId').value.trim());
-      localStorage.setItem('nocodb_token', document.getElementById('cfgToken').value.trim());
-      closeConfigModal();
-      loadDashboardData();
-    }
-
-    function resetToDemo() {
-      localStorage.removeItem('nocodb_url');
-      localStorage.removeItem('nocodb_table_id');
-      localStorage.removeItem('nocodb_token');
-      closeConfigModal();
-      loadDashboardData();
-    }
-
-    // Ambil hanya record terbaru per domain jika tabel menyimpan riwayat harian
-    function deduplicateLatestByDomain(records) {
-      const map = new Map();
-      for (const r of records) {
-        const key = (r.domain || '').toLowerCase().trim();
-        if (!key) continue;
-        const existing = map.get(key);
-        if (!existing || String(r.timestamp || '') > String(existing.timestamp || '')) {
-          map.set(key, r);
-        }
-      }
-      return Array.from(map.values());
-    }
-
-    async function loadDashboardData() {
-      const cfg = getConfig();
-      const banner = document.getElementById('demoBanner');
-
-      if (!cfg.url || !cfg.tableId || !cfg.token) {
-        banner.classList.remove('hidden');
-        allRows = deduplicateLatestByDomain(SAMPLE_DATA);
-        updateDashboard();
-        return;
-      }
-
-      try {
-        banner.classList.add('hidden');
-        const endpoint = `${cfg.url}/api/v2/tables/${cfg.tableId}/records?limit=500&sort=-timestamp`;
-        const resp = await fetch(endpoint, {
-          headers: { 'xc-token': cfg.token }
-        });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = await resp.json();
-        allRows = deduplicateLatestByDomain(data.list || []);
-        updateDashboard();
-      } catch (err) {
-        alert('Gagal memuat data dari NocoDB: ' + err.message + '\nMenampilkan data sampel.');
-        banner.classList.remove('hidden');
-        allRows = deduplicateLatestByDomain(SAMPLE_DATA);
-        updateDashboard();
-      }
-    }
-
-    function isRowComplete(r) {
-      if (r.ACESSIBLE !== 'Ok' || r.HTTPS !== 'Ok') return false;
-      if (r.IS_CMS === 'YES') {
-        return r.HAVE_VISMIS === 'YES' && r.HAVE_STRUKORG === 'YES' && Number(r.SPP_COUNT || 0) > 0;
-      }
-      return true;
-    }
-
-    function updateDashboard() {
-      const total = allRows.length;
-      const accessibleCount = allRows.filter(r => r.ACESSIBLE === 'Ok' && r.HTTPS === 'Ok').length;
-      const cmsRows = allRows.filter(r => r.IS_CMS === 'YES');
-      const nonCmsCount = total - cmsRows.length;
-
-      let lengkap = 0;
-      let sebagian = 0;
-      let kosong = 0;
-
-      cmsRows.forEach(r => {
-        const score = (r.HAVE_VISMIS === 'YES' ? 1 : 0) + (r.HAVE_STRUKORG === 'YES' ? 1 : 0) + (Number(r.SPP_COUNT || 0) > 0 ? 1 : 0);
-        if (score === 3) lengkap++;
-        else if (score > 0) sebagian++;
-        else kosong++;
-      });
-
-      const latestTimestamp = allRows.reduce((max, r) => (String(r.timestamp || '') > max ? String(r.timestamp) : max), '-');
-      document.getElementById('lastSyncBadge').textContent = `Audit Terakhir: ${latestTimestamp} WITA`;
-
-      document.getElementById('kpiTotal').textContent = total;
-      document.getElementById('kpiUptime').textContent = total ? `${Math.round((accessibleCount / total) * 100)}%` : '0%';
-      document.getElementById('kpiUptimeDetail').textContent = `${accessibleCount} / ${total} Ok`;
-      document.getElementById('kpiCms').textContent = cmsRows.length;
-      document.getElementById('kpiNonCms').textContent = `${nonCmsCount} Non-CMS`;
-
-      const compliancePct = cmsRows.length ? Math.round((lengkap / cmsRows.length) * 100) : 0;
-      document.getElementById('kpiCompliance').textContent = `${compliancePct}%`;
-      document.getElementById('kpiComplianceDetail').textContent = `${lengkap} / ${cmsRows.length} CMS Lengkap`;
-
-      document.getElementById('statLengkap').textContent = lengkap;
-      document.getElementById('statSebagian').textContent = sebagian;
-      document.getElementById('statKosong').textContent = kosong + nonCmsCount;
-
-      populateCategoryFilter();
-      renderCharts(lengkap, sebagian, kosong + nonCmsCount);
-      renderTable();
-    }
-
-    function populateCategoryFilter() {
-      const select = document.getElementById('categoryFilter');
-      const current = select.value;
-      const categories = [...new Set(allRows.map(r => r.kategori).filter(Boolean))];
-      select.innerHTML = '<option value="ALL">Semua Kategori</option>' +
-        categories.map(c => `<option value="${c}">${c}</option>`).join('');
-      if (categories.includes(current)) select.value = current;
-    }
-
-    function renderCharts(lengkap, sebagian, kosong) {
-      const ctxDonut = document.getElementById('complianceChart').getContext('2d');
-      if (complianceChartInstance) complianceChartInstance.destroy();
-
-      complianceChartInstance = new Chart(ctxDonut, {
-        type: 'doughnut',
-        data: {
-          labels: ['Lengkap (3/3)', 'Kurang Sebagian', 'Kosong / Non-CMS'],
-          datasets: [{
-            data: [lengkap, sebagian, kosong],
-            backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
-            borderColor: '#0f172a',
-            borderWidth: 3
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '68%',
-          plugins: {
-            legend: { display: false }
-          }
-        }
-      });
-
-      const sortedSpp = [...allRows]
-        .filter(r => r.IS_CMS === 'YES')
-        .sort((a, b) => Number(b.SPP_COUNT || 0) - Number(a.SPP_COUNT || 0))
-        .slice(0, 12);
-
-      const ctxBar = document.getElementById('sppChart').getContext('2d');
-      if (sppChartInstance) sppChartInstance.destroy();
-
-      sppChartInstance = new Chart(ctxBar, {
-        type: 'bar',
-        data: {
-          labels: sortedSpp.map(r => r.domain.replace('.denpasarkota.go.id', '')),
-          datasets: [{
-            label: 'Jumlah Layanan SPP',
-            data: sortedSpp.map(r => Number(r.SPP_COUNT || 0)),
-            backgroundColor: sortedSpp.map(r => Number(r.SPP_COUNT || 0) > 0 ? '#6366f1' : '#f43f5e'),
-            borderRadius: 6
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false }
-          },
-          scales: {
-            x: {
-              beginAtZero: true,
-              ticks: { color: '#94a3b8', precision: 0 },
-              grid: { color: '#1e293b' }
-            },
-            y: {
-              ticks: { color: '#e2e8f0', font: { size: 11 } },
-              grid: { display: false }
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Monev SPBE — Dashboard Audit Website OPD & Kelurahan Kota Denpasar</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <style>
+            body {
+                font-family: "Inter", sans-serif;
             }
-          }
-        }
-      });
-    }
+            ::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+            ::-webkit-scrollbar-track {
+                background: #0f172a;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #334155;
+                border-radius: 9999px;
+            }
+        </style>
+    </head>
+    <body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+        <!-- Navbar -->
+        <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 font-bold text-lg">SP</div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-white">Monev Website OPD & Kelurahan</h1>
+                        <p class="text-xs text-slate-400">Tim Aplikasi SPBE • Diskominfos Kota Denpasar</p>
+                    </div>
+                </div>
 
-    function setFilter(mode) {
-      activeFilter = mode;
-      document.querySelectorAll('.filter-tab').forEach(btn => {
-        btn.classList.remove('bg-indigo-600', 'text-white', 'font-medium');
-        btn.classList.add('text-slate-400');
-      });
-      const activeBtn = document.getElementById(`tab-${mode}`);
-      activeBtn.classList.add('bg-indigo-600', 'text-white', 'font-medium');
-      activeBtn.classList.remove('text-slate-400');
-      renderTable();
-    }
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="lastSyncBadge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300"> Update: Memuat... </span>
+                    <button onclick="loadDashboardData()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition">↻ Refresh Data</button>
+                </div>
+            </div>
+        </header>
 
-    function badgeYesNo(val) {
-      if (val === 'YES') return '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">YES</span>';
-      if (val === 'NO') return '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 font-medium">NO</span>';
-      return '<span class="text-slate-500">-</span>';
-    }
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <!-- Banner Status Koneksi -->
+            <div id="statusBanner" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+                <span id="statusBannerText"></span>
+            </div>
 
-    function renderTable() {
-      const search = document.getElementById('searchInput').value.toLowerCase().trim();
-      const cat = document.getElementById('categoryFilter').value;
-      const tbody = document.getElementById('auditTableBody');
+            <!-- KPI Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Subdomain</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <h2 id="kpiTotal" class="text-3xl font-bold text-white">0</h2>
+                        <span id="kpiKategoriSummary" class="text-xs text-slate-400">OPD & Kelurahan</span>
+                    </div>
+                    <p class="mt-2 text-xs text-slate-500">Terpantau aktif di master NocoDB</p>
+                </div>
 
-      const filtered = allRows.filter(r => {
-        if (search && !(r.domain || '').toLowerCase().includes(search)) return false;
-        if (cat !== 'ALL' && r.kategori !== cat) return false;
-        if (activeFilter === 'issue' && isRowComplete(r)) return false;
-        if (activeFilter === 'complete' && !isRowComplete(r)) return false;
-        return true;
-      });
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Uptime & SSL Valid</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <h2 id="kpiUptime" class="text-3xl font-bold text-emerald-400">0%</h2>
+                        <span id="kpiUptimeDetail" class="text-xs text-emerald-400/80">0 / 0 Ok</span>
+                    </div>
+                    <p class="mt-2 text-xs text-slate-500">HTTP/HTTPS & Sertifikat aktif</p>
+                </div>
 
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-500">Tidak ada subdomain yang sesuai dengan filter.</td></tr>';
-        return;
-      }
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Adopsi CMS Denpasar</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <h2 id="kpiCms" class="text-3xl font-bold text-indigo-400">0</h2>
+                        <span id="kpiNonCms" class="text-xs text-slate-400">0 Non-CMS</span>
+                    </div>
+                    <p class="mt-2 text-xs text-slate-500">Standar template CMS Kota Denpasar</p>
+                </div>
 
-      tbody.innerHTML = filtered.map((r, idx) => {
-        const isUp = r.ACESSIBLE === 'Ok';
-        const isSsl = r.HTTPS === 'Ok';
-        const sppCount = Number(r.SPP_COUNT || 0);
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Kelengkapan Standar</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <h2 id="kpiCompliance" class="text-3xl font-bold text-amber-400">0%</h2>
+                        <span id="kpiComplianceDetail" class="text-xs text-slate-400">0 / 0 Lengkap</span>
+                    </div>
+                    <p class="mt-2 text-xs text-slate-500">Visi Misi + Struktur Org + SPP &gt; 0</p>
+                </div>
+            </section>
 
-        return `
+            <!-- Charts Section -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Donut Chart -->
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">Kepatuhan Kelengkapan CMS</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Evaluasi Visi Misi, Struktur Organisasi &amp; SPP</p>
+                    </div>
+                    <div class="relative h-60 my-4 flex items-center justify-center">
+                        <canvas id="complianceChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs border-t border-slate-800 pt-3">
+                        <div>
+                            <span class="block text-emerald-400 font-bold text-base" id="statLengkap">0</span>
+                            <span class="text-slate-400">Lengkap (3/3)</span>
+                        </div>
+                        <div>
+                            <span class="block text-amber-400 font-bold text-base" id="statSebagian">0</span>
+                            <span class="text-slate-400">Kurang Sebagian</span>
+                        </div>
+                        <div>
+                            <span class="block text-rose-400 font-bold text-base" id="statKosong">0</span>
+                            <span class="text-slate-400">Non-CMS / Kosong</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bar Chart SPP -->
+                <div class="lg:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-semibold text-white">Jumlah Standar Pelayanan Publik (SPP) per Subdomain</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Diambil dari struktur menu <code class="text-indigo-300">/sitemap</code> masing-masing portal</p>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 self-start">Top 12 Subdomain</span>
+                    </div>
+                    <div class="relative h-72 mt-4">
+                        <canvas id="sppChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Table Section -->
+            <section class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
+                <div class="p-5 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-semibold text-white">Rincian Hasil Audit Subdomain</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Klik angka SPP untuk melihat daftar layanan publik yang terdeteksi</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs">
+                            <button onclick="setFilter('all')" id="tab-all" class="filter-tab px-3 py-1.5 rounded-md bg-indigo-600 text-white font-medium">Semua</button>
+                            <button onclick="setFilter('issue')" id="tab-issue" class="filter-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white">Perlu Tindak Lanjut</button>
+                            <button onclick="setFilter('complete')" id="tab-complete" class="filter-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white">Lengkap</button>
+                        </div>
+
+                        <select id="categoryFilter" onchange="renderTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+                            <option value="ALL">Semua Kategori</option>
+                        </select>
+
+                        <input
+                            type="text"
+                            id="searchInput"
+                            oninput="renderTable()"
+                            placeholder="Cari subdomain..."
+                            class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-56"
+                        />
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <th class="py-3.5 px-4">Subdomain</th>
+                                <th class="py-3.5 px-3">Kategori</th>
+                                <th class="py-3.5 px-3">Akses &amp; SSL</th>
+                                <th class="py-3.5 px-3 text-center">CMS</th>
+                                <th class="py-3.5 px-3 text-center">Visi Misi</th>
+                                <th class="py-3.5 px-3 text-center">Struktur Org</th>
+                                <th class="py-3.5 px-3 text-center">Jumlah SPP</th>
+                                <th class="py-3.5 px-3">Update Berita</th>
+                                <th class="py-3.5 px-4 text-right">Audit Terakhir</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTableBody" class="divide-y divide-slate-800/80 text-xs">
+                            <!-- Diisi otomatis via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modal Detail SPP -->
+        <div id="sppModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-3">
+                    <div>
+                        <h4 id="sppModalTitle" class="text-sm font-bold text-white">Daftar Standar Pelayanan Publik</h4>
+                        <p id="sppModalSubtitle" class="text-xs text-slate-400 mt-0.5"></p>
+                    </div>
+                    <button onclick="closeSppModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+                </div>
+                <div id="sppModalContent" class="mt-4 max-h-72 overflow-y-auto space-y-2 text-xs text-slate-200"></div>
+                <div class="mt-5 flex justify-end">
+                    <button onclick="closeSppModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white">Tutup</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // =========================================================================
+            // KONFIGURASI API NOCODB (HARDCODE)
+            // Ganti nilai NOCODB_TOKEN dengan API Token (xc-token) dari NocoDB Anda
+            // =========================================================================
+            const NOCODB_CONFIG = {
+                baseUrl: "https://datahub.denpasarkota.go.id",
+                tableId: "mv4gcddhb4pf48p",
+                token: "PDwMpd98zX0LVHQQdiFNljk73H1SYvrFHqcJaWxT",
+            };
+
+            // Data sampel cadangan jika token belum diisi atau koneksi gagal
+            const SAMPLE_DATA = [
+                {
+                    domain: "kominfostatistik.denpasarkota.go.id",
+                    kategori: "OPD",
+                    timestamp: "2026-12-11 08:22",
+                    HTTP: "Ok",
+                    HTTPS: "Ok",
+                    ACESSIBLE: "Ok",
+                    NEWS_LINK_COUNT: 4,
+                    LATEST_UPDATE_NEWS: "-",
+                    LATEST_UPDATE_NEWS_DAYS_AGO: null,
+                    IS_CMS: "YES",
+                    HAVE_VISMIS: "YES",
+                    HAVE_STRUKORG: "YES",
+                    SPP_COUNT: 5,
+                    SPP: "Layanan Informasi Publik; Layanan Pengaduan SP4N-LAPOR!; Layanan Permohonan Subdomain; Layanan Rekomendasi Aplikasi; Layanan Fasilitasi TTE",
+                    LATEST_NEWS_URL: "-",
+                },
+                {
+                    domain: "bappeda.denpasarkota.go.id",
+                    kategori: "OPD",
+                    timestamp: "2026-12-11 08:22",
+                    HTTP: "Ok",
+                    HTTPS: "Ok",
+                    ACESSIBLE: "Ok",
+                    NEWS_LINK_COUNT: 4,
+                    LATEST_UPDATE_NEWS: "-",
+                    LATEST_UPDATE_NEWS_DAYS_AGO: null,
+                    IS_CMS: "YES",
+                    HAVE_VISMIS: "YES",
+                    HAVE_STRUKORG: "YES",
+                    SPP_COUNT: 0,
+                    SPP: "-",
+                    LATEST_NEWS_URL: "-",
+                },
+                {
+                    domain: "bkpsdm.denpasarkota.go.id",
+                    kategori: "OPD",
+                    timestamp: "2026-12-11 08:22",
+                    HTTP: "Ok",
+                    HTTPS: "Ok",
+                    ACESSIBLE: "Ok",
+                    NEWS_LINK_COUNT: 4,
+                    LATEST_UPDATE_NEWS: "-",
+                    LATEST_UPDATE_NEWS_DAYS_AGO: null,
+                    IS_CMS: "YES",
+                    HAVE_VISMIS: "NO",
+                    HAVE_STRUKORG: "YES",
+                    SPP_COUNT: 4,
+                    SPP: "Pelayanan Bidang Kinerja dan Disiplin; Pelayanan Mutasi dan Promosi; Pelayanan Pengadaan dan Pemberhentian; Pelayanan Pengembangan Kompetensi",
+                    LATEST_NEWS_URL: "-",
+                },
+                {
+                    domain: "bpkad.denpasarkota.go.id",
+                    kategori: "OPD",
+                    timestamp: "2026-12-11 08:22",
+                    HTTP: "Ok",
+                    HTTPS: "Ok",
+                    ACESSIBLE: "Ok",
+                    NEWS_LINK_COUNT: 4,
+                    LATEST_UPDATE_NEWS: "-",
+                    LATEST_UPDATE_NEWS_DAYS_AGO: null,
+                    IS_CMS: "YES",
+                    HAVE_VISMIS: "YES",
+                    HAVE_STRUKORG: "YES",
+                    SPP_COUNT: 16,
+                    SPP: "Profil PPID; Dasar Hukum PPID; Maklumat Pelayanan; Standar Pelayanan Pengelolaan Aset; Standar Pelayanan Perbendaharaan; Standar Pelayanan Anggaran",
+                    LATEST_NEWS_URL: "-",
+                },
+            ];
+
+            let allRows = [];
+            let activeFilter = "all";
+            let complianceChartInstance = null;
+            let sppChartInstance = null;
+
+            function showBanner(msg) {
+                const banner = document.getElementById("statusBanner");
+                document.getElementById("statusBannerText").innerHTML = msg;
+                banner.classList.remove("hidden");
+            }
+
+            function hideBanner() {
+                document.getElementById("statusBanner").classList.add("hidden");
+            }
+
+            // Ambil hanya record terbaru per domain jika tabel menyimpan riwayat harian
+            function deduplicateLatestByDomain(records) {
+                const map = new Map();
+                for (const r of records) {
+                    const key = (r.domain || "").toLowerCase().trim();
+                    if (!key) continue;
+                    const existing = map.get(key);
+                    if (!existing || String(r.timestamp || "") > String(existing.timestamp || "")) {
+                        map.set(key, r);
+                    }
+                }
+                return Array.from(map.values());
+            }
+
+            async function loadDashboardData() {
+                const { baseUrl, tableId, token } = NOCODB_CONFIG;
+
+                if (!token || token === "ISI_XC_TOKEN_NOCODB_ANDA_DI_SINI") {
+                    showBanner("<strong>Mode Pratinjau:</strong> Token NocoDB belum diisi pada <code>NOCODB_CONFIG.token</code> di dalam file HTML. Menampilkan data sampel.");
+                    allRows = deduplicateLatestByDomain(SAMPLE_DATA);
+                    updateDashboard();
+                    return;
+                }
+
+                try {
+                    hideBanner();
+                    const endpoint = `${baseUrl.replace(/\/+$/, "")}/api/v2/tables/${tableId}/records?limit=500&sort=-timestamp`;
+                    const resp = await fetch(endpoint, {
+                        headers: { "xc-token": token },
+                    });
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    const data = await resp.json();
+                    allRows = deduplicateLatestByDomain(data.list || []);
+                    updateDashboard();
+                } catch (err) {
+                    showBanner(`<strong>Gagal memuat data NocoDB (${err.message}):</strong> Menampilkan data sampel. Pastikan CORS di <code>datahub.denpasarkota.go.id</code> mengizinkan domain halaman ini.`);
+                    allRows = deduplicateLatestByDomain(SAMPLE_DATA);
+                    updateDashboard();
+                }
+            }
+
+            function isRowComplete(r) {
+                if (r.ACESSIBLE !== "Ok" || r.HTTPS !== "Ok") return false;
+                if (r.IS_CMS === "YES") {
+                    return r.HAVE_VISMIS === "YES" && r.HAVE_STRUKORG === "YES" && Number(r.SPP_COUNT || 0) > 0;
+                }
+                return true;
+            }
+
+            function formatWitaDate(rawTs) {
+                if (!rawTs || rawTs === "-") return "-";
+                // Mengubah format UTC "2026-12-11 00:27:36+00:00" ke waktu lokal WITA (Asia/Makassar)
+                const isoStr = String(rawTs).trim().replace(" ", "T");
+                const dateObj = new Date(isoStr);
+                if (isNaN(dateObj.getTime())) return rawTs;
+
+                const parts = new Intl.DateTimeFormat("en-CA", {
+                    timeZone: "Asia/Makassar",
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                }).formatToParts(dateObj);
+
+                const get = (type) => parts.find((p) => p.type === type)?.value || "";
+                return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+            }
+
+            function updateDashboard() {
+                const total = allRows.length;
+                const accessibleCount = allRows.filter((r) => r.ACESSIBLE === "Ok" && r.HTTPS === "Ok").length;
+                const cmsRows = allRows.filter((r) => r.IS_CMS === "YES");
+                const nonCmsCount = total - cmsRows.length;
+
+                let lengkap = 0;
+                let sebagian = 0;
+                let kosong = 0;
+
+                cmsRows.forEach((r) => {
+                    const score = (r.HAVE_VISMIS === "YES" ? 1 : 0) + (r.HAVE_STRUKORG === "YES" ? 1 : 0) + (Number(r.SPP_COUNT || 0) > 0 ? 1 : 0);
+                    if (score === 3) lengkap++;
+                    else if (score > 0) sebagian++;
+                    else kosong++;
+                });
+
+                const latestTimestamp = allRows.reduce((max, r) => (String(r.timestamp || "") > max ? String(r.timestamp) : max), "-");
+                // document.getElementById("lastSyncBadge").textContent = `Audit Terakhir: ${latestTimestamp} WITA`;
+
+                document.getElementById('lastSyncBadge').textContent = `Audit Terakhir: ${formatWitaDate(latestTimestamp)} WITA`;
+
+                document.getElementById("kpiTotal").textContent = total;
+                document.getElementById("kpiUptime").textContent = total ? `${Math.round((accessibleCount / total) * 100)}%` : "0%";
+                document.getElementById("kpiUptimeDetail").textContent = `${accessibleCount} / ${total} Ok`;
+                document.getElementById("kpiCms").textContent = cmsRows.length;
+                document.getElementById("kpiNonCms").textContent = `${nonCmsCount} Non-CMS`;
+
+                const compliancePct = cmsRows.length ? Math.round((lengkap / cmsRows.length) * 100) : 0;
+                document.getElementById("kpiCompliance").textContent = `${compliancePct}%`;
+                document.getElementById("kpiComplianceDetail").textContent = `${lengkap} / ${cmsRows.length} CMS Lengkap`;
+
+                document.getElementById("statLengkap").textContent = lengkap;
+                document.getElementById("statSebagian").textContent = sebagian;
+                document.getElementById("statKosong").textContent = kosong + nonCmsCount;
+
+                populateCategoryFilter();
+                renderCharts(lengkap, sebagian, kosong + nonCmsCount);
+                renderTable();
+            }
+
+            function populateCategoryFilter() {
+                const select = document.getElementById("categoryFilter");
+                const current = select.value;
+                const categories = [...new Set(allRows.map((r) => r.kategori).filter(Boolean))];
+                select.innerHTML = '<option value="ALL">Semua Kategori</option>' + categories.map((c) => `<option value="${c}">${c}</option>`).join("");
+                if (categories.includes(current)) select.value = current;
+            }
+
+            function renderCharts(lengkap, sebagian, kosong) {
+                const ctxDonut = document.getElementById("complianceChart").getContext("2d");
+                if (complianceChartInstance) complianceChartInstance.destroy();
+
+                complianceChartInstance = new Chart(ctxDonut, {
+                    type: "doughnut",
+                    data: {
+                        labels: ["Lengkap (3/3)", "Kurang Sebagian", "Kosong / Non-CMS"],
+                        datasets: [
+                            {
+                                data: [lengkap, sebagian, kosong],
+                                backgroundColor: ["#10b981", "#f59e0b", "#f43f5e"],
+                                borderColor: "#0f172a",
+                                borderWidth: 3,
+                            },
+                        ],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "68%",
+                        plugins: {
+                            legend: { display: false },
+                        },
+                    },
+                });
+
+                const sortedSpp = [...allRows]
+                    .filter((r) => r.IS_CMS === "YES")
+                    .sort((a, b) => Number(b.SPP_COUNT || 0) - Number(a.SPP_COUNT || 0))
+                    .slice(0, 12);
+
+                const ctxBar = document.getElementById("sppChart").getContext("2d");
+                if (sppChartInstance) sppChartInstance.destroy();
+
+                sppChartInstance = new Chart(ctxBar, {
+                    type: "bar",
+                    data: {
+                        labels: sortedSpp.map((r) => r.domain.replace(".denpasarkota.go.id", "")),
+                        datasets: [
+                            {
+                                label: "Jumlah Layanan SPP",
+                                data: sortedSpp.map((r) => Number(r.SPP_COUNT || 0)),
+                                backgroundColor: sortedSpp.map((r) => (Number(r.SPP_COUNT || 0) > 0 ? "#6366f1" : "#f43f5e")),
+                                borderRadius: 6,
+                            },
+                        ],
+                    },
+                    options: {
+                        indexAxis: "y",
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: { color: "#94a3b8", precision: 0 },
+                                grid: { color: "#1e293b" },
+                            },
+                            y: {
+                                ticks: { color: "#e2e8f0", font: { size: 11 } },
+                                grid: { display: false },
+                            },
+                        },
+                    },
+                });
+            }
+
+            function setFilter(mode) {
+                activeFilter = mode;
+                document.querySelectorAll(".filter-tab").forEach((btn) => {
+                    btn.classList.remove("bg-indigo-600", "text-white", "font-medium");
+                    btn.classList.add("text-slate-400");
+                });
+                const activeBtn = document.getElementById(`tab-${mode}`);
+                activeBtn.classList.add("bg-indigo-600", "text-white", "font-medium");
+                activeBtn.classList.remove("text-slate-400");
+                renderTable();
+            }
+
+            function badgeYesNo(val) {
+                if (val === "YES") return '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">YES</span>';
+                if (val === "NO") return '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 font-medium">NO</span>';
+                return '<span class="text-slate-500">-</span>';
+            }
+
+            function renderTable() {
+                const search = document.getElementById("searchInput").value.toLowerCase().trim();
+                const cat = document.getElementById("categoryFilter").value;
+                const tbody = document.getElementById("auditTableBody");
+
+                const filtered = allRows.filter((r) => {
+                    if (search && !(r.domain || "").toLowerCase().includes(search)) return false;
+                    if (cat !== "ALL" && r.kategori !== cat) return false;
+                    if (activeFilter === "issue" && isRowComplete(r)) return false;
+                    if (activeFilter === "complete" && !isRowComplete(r)) return false;
+                    return true;
+                });
+
+                if (!filtered.length) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-500">Tidak ada subdomain yang sesuai dengan filter.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = filtered
+                    .map((r) => {
+                        const isUp = r.ACESSIBLE === "Ok";
+                        const isSsl = r.HTTPS === "Ok";
+                        const sppCount = Number(r.SPP_COUNT || 0);
+
+                        return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-3.5 px-4 font-medium text-indigo-300">
               <a href="https://${r.domain}" target="_blank" rel="noopener" class="hover:underline flex items-center gap-1.5">
@@ -558,15 +539,15 @@
               </a>
             </td>
             <td class="py-3.5 px-3">
-              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">${r.kategori || '-'}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">${r.kategori || "-"}</span>
             </td>
             <td class="py-3.5 px-3">
               <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[11px] ${isUp ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
-                  ${isUp ? 'Online' : 'Down'}
+                <span class="px-2 py-0.5 rounded-full text-[11px] ${isUp ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"}">
+                  ${isUp ? "Online" : "Down"}
                 </span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] ${isSsl ? 'bg-sky-500/15 text-sky-400' : 'bg-amber-500/15 text-amber-400'}">
-                  ${isSsl ? 'SSL Ok' : 'No SSL'}
+                <span class="px-2 py-0.5 rounded-full text-[11px] ${isSsl ? "bg-sky-500/15 text-sky-400" : "bg-amber-500/15 text-amber-400"}">
+                  ${isSsl ? "SSL Ok" : "No SSL"}
                 </span>
               </div>
             </td>
@@ -574,46 +555,58 @@
             <td class="py-3.5 px-3 text-center">${badgeYesNo(r.HAVE_VISMIS)}</td>
             <td class="py-3.5 px-3 text-center">${badgeYesNo(r.HAVE_STRUKORG)}</td>
             <td class="py-3.5 px-3 text-center">
-              ${r.IS_CMS === 'YES'
-                ? `<button onclick='showSppDetail(${JSON.stringify(r.domain)}, ${JSON.stringify(r.SPP || "-")})' class="px-2.5 py-0.5 rounded-full font-semibold ${sppCount > 0 ? 'bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">${sppCount}</button>`
-                : '<span class="text-slate-500">-</span>'}
+              ${
+                  r.IS_CMS === "YES"
+                      ? `<button onclick='showSppDetail(${JSON.stringify(r.domain)}, ${JSON.stringify(r.SPP || "-")})' class="px-2.5 py-0.5 rounded-full font-semibold ${sppCount > 0 ? "bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/30" : "bg-rose-500/15 text-rose-400 border border-rose-500/30"}">${sppCount}</button>`
+                      : '<span class="text-slate-500">-</span>'
+              }
             </td>
             <td class="py-3.5 px-3 text-slate-300">
-              ${r.LATEST_UPDATE_NEWS && r.LATEST_UPDATE_NEWS !== '-'
-                ? `${r.LATEST_UPDATE_NEWS} <span class="text-slate-500">(${r.LATEST_UPDATE_NEWS_DAYS_AGO ?? '?'} hr)</span>`
-                : `<span class="text-slate-500">${r.NEWS_LINK_COUNT || 0} link terdeteksi</span>`}
+              ${
+                  r.LATEST_UPDATE_NEWS && r.LATEST_UPDATE_NEWS !== "-"
+                      ? `${r.LATEST_UPDATE_NEWS} <span class="text-slate-500">(${r.LATEST_UPDATE_NEWS_DAYS_AGO ?? "?"} hr)</span>`
+                      : `<span class="text-slate-500">${r.NEWS_LINK_COUNT || 0} link terdeteksi</span>`
+              }
             </td>
-            <td class="py-3.5 px-4 text-right text-slate-400 whitespace-nowrap">${r.timestamp || '-'}</td>
+            <td class="py-3.5 px-4 text-right text-slate-400 whitespace-nowrap">${formatWitaDate(r.timestamp)}</td>
           </tr>
         `;
-      }).join('');
-    }
+                    })
+                    .join("");
+            }
 
-    function showSppDetail(domain, sppRaw) {
-      document.getElementById('sppModalTitle').textContent = `Standar Pelayanan Publik (SPP)`;
-      document.getElementById('sppModalSubtitle').textContent = domain;
-      const container = document.getElementById('sppModalContent');
+            function showSppDetail(domain, sppRaw) {
+                document.getElementById("sppModalTitle").textContent = `Standar Pelayanan Publik (SPP)`;
+                document.getElementById("sppModalSubtitle").textContent = domain;
+                const container = document.getElementById("sppModalContent");
 
-      if (!sppRaw || sppRaw === '-') {
-        container.innerHTML = '<p class="text-rose-400">Belum ada daftar Standar Pelayanan Publik yang terdeteksi pada halaman /sitemap.</p>';
-      } else {
-        const items = sppRaw.split(';').map(s => s.trim()).filter(Boolean);
-        container.innerHTML = items.map((item, i) => `
+                if (!sppRaw || sppRaw === "-") {
+                    container.innerHTML = '<p class="text-rose-400">Belum ada daftar Standar Pelayanan Publik yang terdeteksi pada halaman /sitemap.</p>';
+                } else {
+                    const items = sppRaw
+                        .split(";")
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                    container.innerHTML = items
+                        .map(
+                            (item, i) => `
           <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-start gap-2.5">
             <span class="text-indigo-400 font-semibold">${i + 1}.</span>
             <span>${item}</span>
           </div>
-        `).join('');
-      }
-      document.getElementById('sppModal').classList.remove('hidden');
-    }
+        `,
+                        )
+                        .join("");
+                }
+                document.getElementById("sppModal").classList.remove("hidden");
+            }
 
-    function closeSppModal() {
-      document.getElementById('sppModal').classList.add('hidden');
-    }
+            function closeSppModal() {
+                document.getElementById("sppModal").classList.add("hidden");
+            }
 
-    // Jalankan saat halaman dibuka
-    loadDashboardData();
-  </script>
-</body>
+            // Jalankan saat halaman dibuka
+            loadDashboardData();
+        </script>
+    </body>
 </html>
