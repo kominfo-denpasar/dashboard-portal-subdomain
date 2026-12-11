@@ -208,8 +208,9 @@
             // =========================================================================
             const NOCODB_CONFIG = {
                 baseUrl: "https://datahub.denpasarkota.go.id",
-                tableId: "mv4gcddhb4pf48p",
-                token: "PDwMpd98zX0LVHQQdiFNljk73H1SYvrFHqcJaWxT",
+                // tableId: "mv4gcddhb4pf48p",
+                // token: "PDwMpd98zX0LVHQQdiFNljk73H1SYvrFHqcJaWxT",
+                sharedViewId: "04e67e79-7f18-4c81-9b4f-979b3e7dfb32",
             };
 
             // Data sampel cadangan jika token belum diisi atau koneksi gagal
@@ -314,10 +315,10 @@
             }
 
             async function loadDashboardData() {
-                const { baseUrl, tableId, token } = NOCODB_CONFIG;
+                const { baseUrl, sharedViewId } = NOCODB_CONFIG;
 
-                if (!token || token === "ISI_XC_TOKEN_NOCODB_ANDA_DI_SINI") {
-                    showBanner("<strong>Mode Pratinjau:</strong> Token NocoDB belum diisi pada <code>NOCODB_CONFIG.token</code> di dalam file HTML. Menampilkan data sampel.");
+                if (!sharedViewId) {
+                    showBanner("<strong>Mode Pratinjau:</strong> Shared View ID NocoDB belum diisi. Menampilkan data sampel.");
                     allRows = deduplicateLatestByDomain(SAMPLE_DATA);
                     updateDashboard();
                     return;
@@ -325,16 +326,14 @@
 
                 try {
                     hideBanner();
-                    const endpoint = `${baseUrl.replace(/\/+$/, "")}/api/v2/tables/${tableId}/records?limit=500&sort=-timestamp`;
-                    const resp = await fetch(endpoint, {
-                        headers: { "xc-token": token },
-                    });
+                    const endpoint = `${baseUrl.replace(/\/+$/, "")}/api/v1/db/public/shared-view/${sharedViewId}/rows?limit=500&sort=-timestamp`;
+                    const resp = await fetch(endpoint);
                     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
                     const data = await resp.json();
                     allRows = deduplicateLatestByDomain(data.list || []);
                     updateDashboard();
                 } catch (err) {
-                    showBanner(`<strong>Gagal memuat data NocoDB (${err.message}):</strong> Menampilkan data sampel. Pastikan CORS di <code>datahub.denpasarkota.go.id</code> mengizinkan domain halaman ini.`);
+                    showBanner(`<strong>Gagal memuat data NocoDB (${err.message}):</strong> Menampilkan data sampel. Pastikan Shared View aktif dan CORS di <code>datahub.denpasarkota.go.id</code> mengizinkan domain halaman ini.`);
                     allRows = deduplicateLatestByDomain(SAMPLE_DATA);
                     updateDashboard();
                 }
@@ -389,7 +388,7 @@
                 const latestTimestamp = allRows.reduce((max, r) => (String(r.timestamp || "") > max ? String(r.timestamp) : max), "-");
                 // document.getElementById("lastSyncBadge").textContent = `Audit Terakhir: ${latestTimestamp} WITA`;
 
-                document.getElementById('lastSyncBadge').textContent = `Audit Terakhir: ${formatWitaDate(latestTimestamp)} WITA`;
+                document.getElementById("lastSyncBadge").textContent = `Audit Terakhir: ${formatWitaDate(latestTimestamp)} WITA`;
 
                 document.getElementById("kpiTotal").textContent = total;
                 document.getElementById("kpiUptime").textContent = total ? `${Math.round((accessibleCount / total) * 100)}%` : "0%";
