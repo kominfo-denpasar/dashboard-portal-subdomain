@@ -26,12 +26,12 @@
             }
         </style>
     </head>
-    <body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+    <body class="bg-slate-950 text-slate-100 min-h-screen antialiased flex flex-col">
         <!-- Navbar -->
         <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 font-bold text-lg">MS</div>
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 font-bold text-lg">MP</div>
                     <div>
                         <h1 class="text-lg font-bold tracking-tight text-white">Dashboard Monitoring Subdomain Pemerintah Kota Denpasar</h1>
                         <p class="text-xs text-slate-400">Evaluasi Portal OPD, Desa & Kelurahan • Diskominfos Kota Denpasar</p>
@@ -39,13 +39,13 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <span id="lastSyncBadge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300"> Update: Memuat... </span>
+                    <span id="lastSyncBadge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">Update: Memuat...</span>
                     <button onclick="loadDashboardData()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition">↻ Refresh Data</button>
                 </div>
             </div>
         </header>
 
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 w-full">
             <!-- Banner Status Koneksi -->
             <div id="statusBanner" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
                 <span id="statusBannerText"></span>
@@ -57,7 +57,7 @@
                     <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Subdomain</p>
                     <div class="mt-2 flex items-baseline justify-between">
                         <h2 id="kpiTotal" class="text-3xl font-bold text-white">0</h2>
-                        <span id="kpiKategoriSummary" class="text-xs text-slate-400">OPD & Kelurahan</span>
+                        <span id="kpiKategoriSummary" class="text-xs text-slate-400">OPD, Desa & Kelurahan</span>
                     </div>
                     <p class="mt-2 text-xs text-slate-500">Terpantau aktif di master NocoDB</p>
                 </div>
@@ -177,7 +177,9 @@
                             </tr>
                         </thead>
                         <tbody id="auditTableBody" class="divide-y divide-slate-800/80 text-xs">
-                            <!-- Diisi otomatis via JS -->
+                            <tr>
+                                <td colspan="9" class="py-8 text-center text-slate-500">Memuat data dari NocoDB...</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -189,7 +191,9 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
                 <p>&copy; 2026 <span class="text-slate-200 font-medium">Tim Aplikasi SPBE</span> • Dinas Komunikasi, Informatika dan Statistik Kota Denpasar</p>
                 <div class="flex items-center gap-3">
-                    <span>Data: <span class="text-slate-300">Portal Subdomain</span></span>
+                    <span>Data: <span class="text-slate-300">NocoDB DataHub</span></span>
+                    <span class="text-slate-600">•</span>
+                    <span>Otomasi: <span class="text-slate-300">n8n Audit Harian</span></span>
                 </div>
             </div>
         </footer>
@@ -213,87 +217,13 @@
 
         <script>
             // =========================================================================
-            // KONFIGURASI API NOCODB (HARDCODE)
-            // Ganti nilai NOCODB_TOKEN dengan API Token (xc-token) dari NocoDB Anda
+            // KONFIGURASI API NOCODB (PUBLIC SHARED VIEW - TANPA TOKEN)
             // =========================================================================
             const NOCODB_CONFIG = {
                 baseUrl: "https://datahub.denpasarkota.go.id",
-                // tableId: "mv4gcddhb4pf48p",
-                // token: "PDwMpd98zX0LVHQQdiFNljk73H1SYvrFHqcJaWxT",
-                sharedViewId: "04e67e79-7f18-4c81-9b4f-979b3e7dfb32",
+                auditSharedViewId: "04e67e79-7f18-4c81-9b4f-979b3e7dfb32",
+                masterSharedViewId: "fe974751-43e1-4421-8997-af6af113f3b7",
             };
-
-            // Data sampel cadangan jika token belum diisi atau koneksi gagal
-            const SAMPLE_DATA = [
-                {
-                    domain: "kominfostatistik.denpasarkota.go.id",
-                    kategori: "OPD",
-                    timestamp: "2026-12-11 08:22",
-                    HTTP: "Ok",
-                    HTTPS: "Ok",
-                    ACESSIBLE: "Ok",
-                    NEWS_LINK_COUNT: 4,
-                    LATEST_UPDATE_NEWS: "-",
-                    LATEST_UPDATE_NEWS_DAYS_AGO: null,
-                    IS_CMS: "YES",
-                    HAVE_VISMIS: "YES",
-                    HAVE_STRUKORG: "YES",
-                    SPP_COUNT: 5,
-                    SPP: "Layanan Informasi Publik; Layanan Pengaduan SP4N-LAPOR!; Layanan Permohonan Subdomain; Layanan Rekomendasi Aplikasi; Layanan Fasilitasi TTE",
-                    LATEST_NEWS_URL: "-",
-                },
-                {
-                    domain: "bappeda.denpasarkota.go.id",
-                    kategori: "OPD",
-                    timestamp: "2026-12-11 08:22",
-                    HTTP: "Ok",
-                    HTTPS: "Ok",
-                    ACESSIBLE: "Ok",
-                    NEWS_LINK_COUNT: 4,
-                    LATEST_UPDATE_NEWS: "-",
-                    LATEST_UPDATE_NEWS_DAYS_AGO: null,
-                    IS_CMS: "YES",
-                    HAVE_VISMIS: "YES",
-                    HAVE_STRUKORG: "YES",
-                    SPP_COUNT: 0,
-                    SPP: "-",
-                    LATEST_NEWS_URL: "-",
-                },
-                {
-                    domain: "bkpsdm.denpasarkota.go.id",
-                    kategori: "OPD",
-                    timestamp: "2026-12-11 08:22",
-                    HTTP: "Ok",
-                    HTTPS: "Ok",
-                    ACESSIBLE: "Ok",
-                    NEWS_LINK_COUNT: 4,
-                    LATEST_UPDATE_NEWS: "-",
-                    LATEST_UPDATE_NEWS_DAYS_AGO: null,
-                    IS_CMS: "YES",
-                    HAVE_VISMIS: "NO",
-                    HAVE_STRUKORG: "YES",
-                    SPP_COUNT: 4,
-                    SPP: "Pelayanan Bidang Kinerja dan Disiplin; Pelayanan Mutasi dan Promosi; Pelayanan Pengadaan dan Pemberhentian; Pelayanan Pengembangan Kompetensi",
-                    LATEST_NEWS_URL: "-",
-                },
-                {
-                    domain: "bpkad.denpasarkota.go.id",
-                    kategori: "OPD",
-                    timestamp: "2026-12-11 08:22",
-                    HTTP: "Ok",
-                    HTTPS: "Ok",
-                    ACESSIBLE: "Ok",
-                    NEWS_LINK_COUNT: 4,
-                    LATEST_UPDATE_NEWS: "-",
-                    LATEST_UPDATE_NEWS_DAYS_AGO: null,
-                    IS_CMS: "YES",
-                    HAVE_VISMIS: "YES",
-                    HAVE_STRUKORG: "YES",
-                    SPP_COUNT: 16,
-                    SPP: "Profil PPID; Dasar Hukum PPID; Maklumat Pelayanan; Standar Pelayanan Pengelolaan Aset; Standar Pelayanan Perbendaharaan; Standar Pelayanan Anggaran",
-                    LATEST_NEWS_URL: "-",
-                },
-            ];
 
             let allRows = [];
             let activeFilter = "all";
@@ -310,14 +240,73 @@
                 document.getElementById("statusBanner").classList.add("hidden");
             }
 
-            // Ambil hanya record terbaru per domain jika tabel menyimpan riwayat harian
+            function normalizeDomain(raw) {
+                return String(raw || "")
+                    .toLowerCase()
+                    .trim()
+                    .replace(/^https?:\/\//, "")
+                    .replace(/\/+$/, "");
+            }
+
+            // Cek kolom aktif: jika kolom aktif disembunyikan di view master (undefined), tetap loloskan
+            function isMasterActive(row) {
+                const hasAktifKey = Object.prototype.hasOwnProperty.call(row, "aktif") || Object.prototype.hasOwnProperty.call(row, "Aktif") || Object.prototype.hasOwnProperty.call(row, "AKTIF");
+                if (!hasAktifKey) return true;
+                const val = row.aktif ?? row.Aktif ?? row.AKTIF;
+                return val === true || val === 1 || String(val).toLowerCase() === "true" || String(val) === "1";
+            }
+
+            // Ambil semua baris per 100 record (pagination) dari Public Shared View NocoDB
+            async function fetchAllSharedViewRows(baseUrl, viewId) {
+                const cleanBase = baseUrl.replace(/\/+$/, "");
+                const pageSize = 100;
+                let offset = 0;
+                let results = [];
+
+                // Coba endpoint v2 terlebih dahulu, jika 404 otomatis pindah ke v1
+                let apiVersion = "v2";
+
+                while (true) {
+                    const path = apiVersion === "v2" ? `/api/v2/public/shared-view/${viewId}/rows?limit=${pageSize}&offset=${offset}` : `/api/v1/db/public/shared-view/${viewId}/rows?limit=${pageSize}&offset=${offset}`;
+
+                    const resp = await fetch(`${cleanBase}${path}`);
+
+                    if (resp.status === 404 && apiVersion === "v2" && offset === 0) {
+                        apiVersion = "v1";
+                        continue;
+                    }
+
+                    if (!resp.ok) {
+                        throw new Error(`HTTP ${resp.status} (${apiVersion}) pada view ${viewId}`);
+                    }
+
+                    const data = await resp.json();
+                    const list = Array.isArray(data.list) ? data.list : Array.isArray(data) ? data : [];
+                    results = results.concat(list);
+
+                    const isLastPage = data.pageInfo?.isLastPage === true || list.length < pageSize;
+                    if (isLastPage) break;
+                    offset += pageSize;
+                    if (offset > 5000) break;
+                }
+
+                return results;
+            }
+
+            // Ambil hanya record terbaru per domain berdasarkan timestamp / Id
             function deduplicateLatestByDomain(records) {
                 const map = new Map();
                 for (const r of records) {
-                    const key = (r.domain || "").toLowerCase().trim();
+                    const key = normalizeDomain(r.domain);
                     if (!key) continue;
                     const existing = map.get(key);
-                    if (!existing || String(r.timestamp || "") > String(existing.timestamp || "")) {
+                    if (!existing) {
+                        map.set(key, r);
+                        continue;
+                    }
+                    const currTs = new Date(String(r.timestamp || "").replace(" ", "T")).getTime() || 0;
+                    const prevTs = new Date(String(existing.timestamp || "").replace(" ", "T")).getTime() || 0;
+                    if (currTs > prevTs || (currTs === prevTs && Number(r.Id || r.id || 0) > Number(existing.Id || existing.id || 0))) {
                         map.set(key, r);
                     }
                 }
@@ -325,27 +314,50 @@
             }
 
             async function loadDashboardData() {
-                const { baseUrl, sharedViewId } = NOCODB_CONFIG;
-
-                if (!sharedViewId) {
-                    showBanner("<strong>Mode Pratinjau:</strong> Shared View ID NocoDB belum diisi. Menampilkan data sampel.");
-                    allRows = deduplicateLatestByDomain(SAMPLE_DATA);
-                    updateDashboard();
-                    return;
-                }
+                const { baseUrl, auditSharedViewId, masterSharedViewId } = NOCODB_CONFIG;
 
                 try {
                     hideBanner();
-                    const endpoint = `${baseUrl.replace(/\/+$/, "")}/api/v1/db/public/shared-view/${sharedViewId}/rows?limit=500&sort=-timestamp`;
-                    const resp = await fetch(endpoint);
-                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                    const data = await resp.json();
-                    allRows = deduplicateLatestByDomain(data.list || []);
+                    document.getElementById("lastSyncBadge").textContent = "Update: Memuat...";
+
+                    const [auditList, masterList] = await Promise.all([fetchAllSharedViewRows(baseUrl, auditSharedViewId), fetchAllSharedViewRows(baseUrl, masterSharedViewId)]);
+
+                    // 1. Petakan master domain yang aktif
+                    const activeMasterMap = new Map();
+                    for (const m of masterList) {
+                        if (!isMasterActive(m)) continue;
+                        const key = normalizeDomain(m.domain);
+                        if (key) {
+                            activeMasterMap.set(key, {
+                                kategori: m.kategori || m.Kategori || "-",
+                            });
+                        }
+                    }
+
+                    // 2. Ambil audit terbaru per domain, lalu filter hanya yang ada di master aktif
+                    const latestAuditRows = deduplicateLatestByDomain(auditList);
+                    allRows = latestAuditRows
+                        .filter((r) => activeMasterMap.has(normalizeDomain(r.domain)))
+                        .map((r) => {
+                            const masterInfo = activeMasterMap.get(normalizeDomain(r.domain));
+                            return {
+                                ...r,
+                                domain: normalizeDomain(r.domain),
+                                kategori: r.kategori && r.kategori !== "-" ? r.kategori : masterInfo.kategori,
+                            };
+                        });
+
+                    if (allRows.length === 0) {
+                        showBanner(
+                            `<strong>Data kosong setelah pencocokan:</strong> Ditemukan ${masterList.length} baris master & ${auditList.length} baris audit, namun 0 yang cocok. Pastikan kolom <code>domain</code> tampil pada kedua Public Shared View di NocoDB.`,
+                        );
+                    }
+
                     updateDashboard();
                 } catch (err) {
-                    showBanner(`<strong>Gagal memuat data NocoDB (${err.message}):</strong> Menampilkan data sampel. Pastikan Shared View aktif dan CORS di <code>datahub.denpasarkota.go.id</code> mengizinkan domain halaman ini.`);
-                    allRows = deduplicateLatestByDomain(SAMPLE_DATA);
-                    updateDashboard();
+                    console.error("NocoDB Fetch Error:", err);
+                    showBanner(`<strong>Gagal memuat data NocoDB (${err.message}):</strong> Pastikan kedua link Public Shared View aktif di NocoDB dan mengizinkan akses dari GitHub Pages (CORS).`);
+                    document.getElementById("lastSyncBadge").textContent = "Update: Gagal memuat";
                 }
             }
 
@@ -359,7 +371,6 @@
 
             function formatWitaDate(rawTs) {
                 if (!rawTs || rawTs === "-") return "-";
-                // Mengubah format UTC "2026-12-11 00:27:36+00:00" ke waktu lokal WITA (Asia/Makassar)
                 const isoStr = String(rawTs).trim().replace(" ", "T");
                 const dateObj = new Date(isoStr);
                 if (isNaN(dateObj.getTime())) return rawTs;
@@ -395,10 +406,13 @@
                     else kosong++;
                 });
 
-                const latestTimestamp = allRows.reduce((max, r) => (String(r.timestamp || "") > max ? String(r.timestamp) : max), "-");
-                // document.getElementById("lastSyncBadge").textContent = `Audit Terakhir: ${latestTimestamp} WITA`;
+                const latestTimestamp = allRows.reduce((max, r) => {
+                    const curr = new Date(String(r.timestamp || "").replace(" ", "T")).getTime() || 0;
+                    const prev = new Date(String(max || "").replace(" ", "T")).getTime() || 0;
+                    return curr > prev ? String(r.timestamp) : max;
+                }, "-");
 
-                document.getElementById("lastSyncBadge").textContent = `Audit Terakhir: ${formatWitaDate(latestTimestamp)} WITA`;
+                document.getElementById("lastSyncBadge").textContent = latestTimestamp !== "-" ? `Audit Terakhir: ${formatWitaDate(latestTimestamp)} WITA` : "Audit Terakhir: -";
 
                 document.getElementById("kpiTotal").textContent = total;
                 document.getElementById("kpiUptime").textContent = total ? `${Math.round((accessibleCount / total) * 100)}%` : "0%";
