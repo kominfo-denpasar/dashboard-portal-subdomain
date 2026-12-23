@@ -4,9 +4,11 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Sistem Monitoring Subdomain — OPD, Desa & Kelurahan Pemerintah Kota Denpasar</title>
+
         <!-- Favicon -->
         <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1n-S0GNQkycj-KySABY8gaww0sa2APRdI" />
         <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1n-S0GNQkycj-KySABY8gaww0sa2APRdI" />
+
         <script src="https://cdn.tailwindcss.com"></script>
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,14 +45,26 @@
 
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="lastSyncBadge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">Update: Memuat...</span>
-                    <button onclick="loadDashboardData()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition">↻ Refresh Data</button>
+                    <button id="refreshBtn" onclick="refreshCurrentTab()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition">↻ Refresh Data</button>
                 </div>
             </div>
 
             <!-- Main Navigation Tabs -->
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 border-t border-slate-800/60 pt-2">
-                <button id="mainTabBtn-teknis" onclick="switchMainTab('teknis')" class="px-4 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400 transition">🛠️ Audit Teknis &amp; CMS</button>
-                <button id="mainTabBtn-konten" onclick="switchMainTab('konten')" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">📰 Audit Keaktifan Konten</button>
+                <button
+                    id="mainTabBtn-teknis"
+                    onclick="switchMainTab('teknis')"
+                    class="px-4 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400 transition"
+                >
+                    🛠️ Audit Teknis &amp; CMS
+                </button>
+                <button
+                    id="mainTabBtn-konten"
+                    onclick="switchMainTab('konten')"
+                    class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition"
+                >
+                    📰 Audit Keaktifan Konten
+                </button>
             </div>
         </header>
 
@@ -340,10 +354,27 @@
             let allRows = [];
             let allKontenRows = [];
             let activeFilter = "all";
+            let activeMainTab = "teknis";
+            let lastTeknisSync = "-";
+            let lastKontenSync = "-";
             let complianceChartInstance = null;
             let sppChartInstance = null;
 
+            function updateSyncBadge() {
+                const badge = document.getElementById("lastSyncBadge");
+                if (activeMainTab === "teknis") {
+                    badge.textContent = lastTeknisSync !== "-"
+                        ? `Audit Teknis Terakhir: ${formatWitaDate(lastTeknisSync)} WITA`
+                        : "Audit Teknis Terakhir: -";
+                } else {
+                    badge.textContent = lastKontenSync !== "-"
+                        ? `Audit Konten Terakhir: ${formatWitaDate(lastKontenSync)} WITA`
+                        : "Audit Konten Terakhir: -";
+                }
+            }
+
             function switchMainTab(tab) {
+                activeMainTab = tab;
                 const isTeknis = tab === "teknis";
                 document.getElementById("mainTab-teknis").classList.toggle("hidden", !isTeknis);
                 document.getElementById("mainTab-konten").classList.toggle("hidden", isTeknis);
@@ -358,6 +389,8 @@
                     btnKonten.className = "px-4 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400 transition";
                     btnTeknis.className = "px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
                 }
+
+                updateSyncBadge();
             }
 
             function showBanner(msg) {
@@ -466,7 +499,7 @@
                     const latestAuditRows = deduplicateLatestByKey(
                         auditList,
                         (r) => normalizeDomain(r.domain),
-                        (r) => r.timestamp,
+                        (r) => r.timestamp
                     );
                     allRows = latestAuditRows
                         .filter((r) => activeMasterMap.has(normalizeDomain(r.domain)))
@@ -483,13 +516,15 @@
                     const latestKontenRows = deduplicateLatestByKey(
                         kontenList,
                         (r) => normalizeDomain(r.url_portal),
-                        (r) => r.waktu_cek,
+                        (r) => r.waktu_cek
                     );
-                    allKontenRows = latestKontenRows.filter((r) => activeMasterMap.size === 0 || activeMasterMap.has(normalizeDomain(r.url_portal))).sort((a, b) => Number(b.umur_konten_hari ?? -1) - Number(a.umur_konten_hari ?? -1));
+                    allKontenRows = latestKontenRows
+                        .filter((r) => activeMasterMap.size === 0 || activeMasterMap.has(normalizeDomain(r.url_portal)))
+                        .sort((a, b) => Number(b.umur_konten_hari ?? -1) - Number(a.umur_konten_hari ?? -1));
 
                     if (allRows.length === 0) {
                         showBanner(
-                            `<strong>Data kosong setelah pencocokan:</strong> Ditemukan ${masterList.length} baris master & ${auditList.length} baris audit, namun 0 yang cocok. Pastikan kolom <code>domain</code> tampil pada kedua Public Shared View di NocoDB.`,
+                            `<strong>Data kosong setelah pencocokan:</strong> Ditemukan ${masterList.length} baris master & ${auditList.length} baris audit, namun 0 yang cocok. Pastikan kolom <code>domain</code> tampil pada kedua Public Shared View di NocoDB.`
                         );
                     }
 
@@ -499,6 +534,65 @@
                     console.error("NocoDB Fetch Error:", err);
                     showBanner(`<strong>Gagal memuat data NocoDB (${err.message}):</strong> Pastikan link Public Shared View aktif di NocoDB dan mengizinkan akses dari GitHub Pages (CORS).`);
                     document.getElementById("lastSyncBadge").textContent = "Update: Gagal memuat";
+                }
+            }
+
+            async function refreshCurrentTab() {
+                const { baseUrl, auditSharedViewId, masterSharedViewId, kontenSharedViewId } = NOCODB_CONFIG;
+                const badge = document.getElementById("lastSyncBadge");
+
+                try {
+                    hideBanner();
+                    badge.textContent = "Update: Memuat...";
+
+                    const masterList = await fetchAllSharedViewRows(baseUrl, masterSharedViewId);
+                    const activeMasterMap = new Map();
+                    for (const m of masterList) {
+                        if (!isMasterActive(m)) continue;
+                        const key = normalizeDomain(m.domain);
+                        if (key) {
+                            activeMasterMap.set(key, {
+                                kategori: m.kategori || m.Kategori || "-",
+                            });
+                        }
+                    }
+
+                    if (activeMainTab === "teknis") {
+                        const auditList = await fetchAllSharedViewRows(baseUrl, auditSharedViewId);
+                        const latestAuditRows = deduplicateLatestByKey(
+                            auditList,
+                            (r) => normalizeDomain(r.domain),
+                            (r) => r.timestamp
+                        );
+                        allRows = latestAuditRows
+                            .filter((r) => activeMasterMap.has(normalizeDomain(r.domain)))
+                            .map((r) => {
+                                const masterInfo = activeMasterMap.get(normalizeDomain(r.domain));
+                                return {
+                                    ...r,
+                                    domain: normalizeDomain(r.domain),
+                                    kategori: r.kategori && r.kategori !== "-" ? r.kategori : masterInfo.kategori,
+                                };
+                            });
+                        updateDashboard();
+                    } else {
+                        const kontenList = await fetchAllSharedViewRows(baseUrl, kontenSharedViewId).catch(() => []);
+                        const latestKontenRows = deduplicateLatestByKey(
+                            kontenList,
+                            (r) => normalizeDomain(r.url_portal),
+                            (r) => r.waktu_cek
+                        );
+                        allKontenRows = latestKontenRows
+                            .filter((r) => activeMasterMap.size === 0 || activeMasterMap.has(normalizeDomain(r.url_portal)))
+                            .sort((a, b) => Number(b.umur_konten_hari ?? -1) - Number(a.umur_konten_hari ?? -1));
+                        updateKontenDashboard();
+                    }
+
+                    updateSyncBadge();
+                } catch (err) {
+                    console.error("NocoDB Fetch Error:", err);
+                    showBanner(`<strong>Gagal memuat ulang data (${err.message}).</strong>`);
+                    badge.textContent = "Update: Gagal memuat";
                 }
             }
 
@@ -556,7 +650,8 @@
                     return curr > prev ? String(r.timestamp) : max;
                 }, "-");
 
-                document.getElementById("lastSyncBadge").textContent = latestTimestamp !== "-" ? `Audit Terakhir: ${formatWitaDate(latestTimestamp)} WITA` : "Audit Terakhir: -";
+                lastTeknisSync = latestTimestamp;
+                updateSyncBadge();
 
                 document.getElementById("kpiTotal").textContent = total;
                 document.getElementById("kpiUptime").textContent = total ? `${Math.round((accessibleCount / total) * 100)}%` : "0%";
@@ -756,6 +851,13 @@
                 select.innerHTML = '<option value="ALL">Semua Kategori</option>' + categories.map((c) => `<option value="${c}">${c}</option>`).join("");
                 if (categories.includes(current)) select.value = current;
 
+                lastKontenSync = allKontenRows.reduce((max, r) => {
+                    const curr = new Date(String(r.waktu_cek || "").replace(" ", "T")).getTime() || 0;
+                    const prev = new Date(String(max || "").replace(" ", "T")).getTime() || 0;
+                    return curr > prev ? String(r.waktu_cek) : max;
+                }, "-");
+                updateSyncBadge();
+
                 renderKontenTable();
             }
 
@@ -837,7 +939,7 @@
             <span class="text-indigo-400 font-semibold">${i + 1}.</span>
             <span>${item}</span>
           </div>
-        `,
+        `
                         )
                         .join("");
                 }
