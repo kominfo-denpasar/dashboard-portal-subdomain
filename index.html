@@ -43,6 +43,24 @@
                     <button onclick="loadDashboardData()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition">↻ Refresh Data</button>
                 </div>
             </div>
+
+            <!-- Main Navigation Tabs -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 border-t border-slate-800/60 pt-2">
+                <button
+                    id="mainTabBtn-teknis"
+                    onclick="switchMainTab('teknis')"
+                    class="px-4 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400 transition"
+                >
+                    🛠️ Audit Teknis &amp; CMS
+                </button>
+                <button
+                    id="mainTabBtn-konten"
+                    onclick="switchMainTab('konten')"
+                    class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition"
+                >
+                    📰 Audit Keaktifan Konten
+                </button>
+            </div>
         </header>
 
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 w-full">
@@ -51,139 +69,241 @@
                 <span id="statusBannerText"></span>
             </div>
 
-            <!-- KPI Cards -->
-            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Subdomain</p>
-                    <div class="mt-2 flex items-baseline justify-between">
-                        <h2 id="kpiTotal" class="text-3xl font-bold text-white">0</h2>
-                        <span id="kpiKategoriSummary" class="text-xs text-slate-400">OPD, Desa & Kelurahan</span>
+            <!-- ================================================================= -->
+            <!-- TAB 1: AUDIT TEKNIS & CMS                                         -->
+            <!-- ================================================================= -->
+            <div id="mainTab-teknis" class="space-y-6">
+                <!-- KPI Cards -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Subdomain</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiTotal" class="text-3xl font-bold text-white">0</h2>
+                            <span id="kpiKategoriSummary" class="text-xs text-slate-400">OPD, Desa & Kelurahan</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Terpantau aktif di master Portal Subdomain</p>
                     </div>
-                    <p class="mt-2 text-xs text-slate-500">Terpantau aktif di master Portal Subdomain</p>
-                </div>
 
-                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Uptime & SSL Valid</p>
-                    <div class="mt-2 flex items-baseline justify-between">
-                        <h2 id="kpiUptime" class="text-3xl font-bold text-emerald-400">0%</h2>
-                        <span id="kpiUptimeDetail" class="text-xs text-emerald-400/80">0 / 0 Ok</span>
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Uptime & SSL Valid</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiUptime" class="text-3xl font-bold text-emerald-400">0%</h2>
+                            <span id="kpiUptimeDetail" class="text-xs text-emerald-400/80">0 / 0 Ok</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">HTTP/HTTPS & Sertifikat aktif</p>
                     </div>
-                    <p class="mt-2 text-xs text-slate-500">HTTP/HTTPS & Sertifikat aktif</p>
-                </div>
 
-                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Adopsi CMS Denpasar</p>
-                    <div class="mt-2 flex items-baseline justify-between">
-                        <h2 id="kpiCms" class="text-3xl font-bold text-indigo-400">0</h2>
-                        <span id="kpiNonCms" class="text-xs text-slate-400">0 Non-CMS</span>
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Adopsi CMS Denpasar</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiCms" class="text-3xl font-bold text-indigo-400">0</h2>
+                            <span id="kpiNonCms" class="text-xs text-slate-400">0 Non-CMS</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Standar template CMS Kota Denpasar</p>
                     </div>
-                    <p class="mt-2 text-xs text-slate-500">Standar template CMS Kota Denpasar</p>
-                </div>
 
-                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Kelengkapan Standar</p>
-                    <div class="mt-2 flex items-baseline justify-between">
-                        <h2 id="kpiCompliance" class="text-3xl font-bold text-amber-400">0%</h2>
-                        <span id="kpiComplianceDetail" class="text-xs text-slate-400">0 / 0 Lengkap</span>
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Kelengkapan Standar</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiCompliance" class="text-3xl font-bold text-amber-400">0%</h2>
+                            <span id="kpiComplianceDetail" class="text-xs text-slate-400">0 / 0 Lengkap</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Visi Misi + Struktur Org + SPP &gt; 0</p>
                     </div>
-                    <p class="mt-2 text-xs text-slate-500">Visi Misi + Struktur Org + SPP &gt; 0</p>
-                </div>
-            </section>
+                </section>
 
-            <!-- Charts Section -->
-            <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Donut Chart -->
-                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-sm font-semibold text-white">Kepatuhan Kelengkapan CMS</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Evaluasi Visi Misi, Struktur Organisasi &amp; SPP</p>
-                    </div>
-                    <div class="relative h-60 my-4 flex items-center justify-center">
-                        <canvas id="complianceChart"></canvas>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 text-center text-xs border-t border-slate-800 pt-3">
+                <!-- Charts Section -->
+                <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Donut Chart -->
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between">
                         <div>
-                            <span class="block text-emerald-400 font-bold text-base" id="statLengkap">0</span>
-                            <span class="text-slate-400">Lengkap (3/3)</span>
+                            <h3 class="text-sm font-semibold text-white">Kepatuhan Kelengkapan CMS</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Evaluasi Visi Misi, Struktur Organisasi &amp; SPP</p>
                         </div>
+                        <div class="relative h-60 my-4 flex items-center justify-center">
+                            <canvas id="complianceChart"></canvas>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs border-t border-slate-800 pt-3">
+                            <div>
+                                <span class="block text-emerald-400 font-bold text-base" id="statLengkap">0</span>
+                                <span class="text-slate-400">Lengkap (3/3)</span>
+                            </div>
+                            <div>
+                                <span class="block text-amber-400 font-bold text-base" id="statSebagian">0</span>
+                                <span class="text-slate-400">Kurang Sebagian</span>
+                            </div>
+                            <div>
+                                <span class="block text-rose-400 font-bold text-base" id="statKosong">0</span>
+                                <span class="text-slate-400">Non-CMS / Kosong</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bar Chart SPP -->
+                    <div class="lg:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-semibold text-white">Jumlah Standar Pelayanan Publik (SPP) per Subdomain</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Diambil dari struktur menu <code class="text-indigo-300">/sitemap</code> masing-masing portal</p>
+                            </div>
+                            <span class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 self-start">Top 12 Subdomain</span>
+                        </div>
+                        <div class="relative h-72 mt-4">
+                            <canvas id="sppChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Table Section -->
+                <section class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
+                    <div class="p-5 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div>
-                            <span class="block text-amber-400 font-bold text-base" id="statSebagian">0</span>
-                            <span class="text-slate-400">Kurang Sebagian</span>
+                            <h3 class="text-base font-semibold text-white">Rincian Hasil Audit Subdomain</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Klik angka SPP untuk melihat daftar layanan publik yang terdeteksi</p>
                         </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs">
+                                <button onclick="setFilter('all')" id="tab-all" class="filter-tab px-3 py-1.5 rounded-md bg-indigo-600 text-white font-medium">Semua</button>
+                                <button onclick="setFilter('issue')" id="tab-issue" class="filter-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white">Perlu Tindak Lanjut</button>
+                                <button onclick="setFilter('complete')" id="tab-complete" class="filter-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white">Lengkap</button>
+                            </div>
+
+                            <select id="categoryFilter" onchange="renderTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="ALL">Semua Kategori</option>
+                            </select>
+
+                            <input
+                                type="text"
+                                id="searchInput"
+                                oninput="renderTable()"
+                                placeholder="Cari subdomain..."
+                                class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-56"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 px-4">Subdomain</th>
+                                    <th class="py-3.5 px-3">Kategori</th>
+                                    <th class="py-3.5 px-3">Akses &amp; SSL</th>
+                                    <th class="py-3.5 px-3 text-center">CMS</th>
+                                    <th class="py-3.5 px-3 text-center">Visi Misi</th>
+                                    <th class="py-3.5 px-3 text-center">Struktur Org</th>
+                                    <th class="py-3.5 px-3 text-center">Jumlah SPP</th>
+                                    <th class="py-3.5 px-3">Update Berita</th>
+                                    <th class="py-3.5 px-4 text-right">Audit Terakhir</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditTableBody" class="divide-y divide-slate-800/80 text-xs">
+                                <tr>
+                                    <td colspan="9" class="py-8 text-center text-slate-500">Memuat data dari NocoDB...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- TAB 2: AUDIT KEAKTIFAN KONTEN                                     -->
+            <!-- ================================================================= -->
+            <div id="mainTab-konten" class="hidden space-y-6">
+                <!-- KPI Cards Konten -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Aktif (&lt; 30 Hari)</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiKontenAktif" class="text-3xl font-bold text-emerald-400">0</h2>
+                            <span id="kpiKontenAktifPct" class="text-xs text-emerald-400/80">0%</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Update konten rutin dalam 30 hari</p>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Perlu Perhatian (30–60 Hr)</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiKontenPerhatian" class="text-3xl font-bold text-amber-400">0</h2>
+                            <span id="kpiKontenPerhatianPct" class="text-xs text-amber-400/80">0%</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Mulai jarang memperbarui konten</p>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Pasif (&gt; 60 Hari)</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiKontenPasif" class="text-3xl font-bold text-rose-400">0</h2>
+                            <span id="kpiKontenPasifPct" class="text-xs text-rose-400/80">0%</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Prioritas pembinaan pengelolaan konten</p>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Tidak Terbaca</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiKontenUnreadable" class="text-3xl font-bold text-slate-300">0</h2>
+                            <span id="kpiKontenTotal" class="text-xs text-slate-400">dari 0 portal</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">RSS / Sitemap / HTML tidak terdeteksi</p>
+                    </div>
+                </section>
+
+                <!-- Data Table Konten -->
+                <section class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
+                    <div class="p-5 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div>
-                            <span class="block text-rose-400 font-bold text-base" id="statKosong">0</span>
-                            <span class="text-slate-400">Non-CMS / Kosong</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bar Chart SPP -->
-                <div class="lg:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <div>
-                            <h3 class="text-sm font-semibold text-white">Jumlah Standar Pelayanan Publik (SPP) per Subdomain</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">Diambil dari struktur menu <code class="text-indigo-300">/sitemap</code> masing-masing portal</p>
-                        </div>
-                        <span class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 self-start">Top 12 Subdomain</span>
-                    </div>
-                    <div class="relative h-72 mt-4">
-                        <canvas id="sppChart"></canvas>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Data Table Section -->
-            <section class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
-                <div class="p-5 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                        <h3 class="text-base font-semibold text-white">Rincian Hasil Audit Subdomain</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Klik angka SPP untuk melihat daftar layanan publik yang terdeteksi</p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs">
-                            <button onclick="setFilter('all')" id="tab-all" class="filter-tab px-3 py-1.5 rounded-md bg-indigo-600 text-white font-medium">Semua</button>
-                            <button onclick="setFilter('issue')" id="tab-issue" class="filter-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white">Perlu Tindak Lanjut</button>
-                            <button onclick="setFilter('complete')" id="tab-complete" class="filter-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white">Lengkap</button>
+                            <h3 class="text-base font-semibold text-white">Rincian Keaktifan Konten Portal</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Diurutkan dari portal yang paling lama tidak memperbarui konten</p>
                         </div>
 
-                        <select id="categoryFilter" onchange="renderTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
-                            <option value="ALL">Semua Kategori</option>
-                        </select>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="kontenStatusFilter" onchange="renderKontenTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="ALL">Semua Status</option>
+                                <option value="Pasif (> 60 Hari)">Pasif (&gt; 60 Hari)</option>
+                                <option value="Perlu Perhatian (30-60 Hari)">Perlu Perhatian (30-60 Hari)</option>
+                                <option value="Aktif (< 30 Hari)">Aktif (&lt; 30 Hari)</option>
+                                <option value="Feed Tidak Terbaca">Feed Tidak Terbaca</option>
+                            </select>
 
-                        <input
-                            type="text"
-                            id="searchInput"
-                            oninput="renderTable()"
-                            placeholder="Cari subdomain..."
-                            class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-56"
-                        />
+                            <select id="kontenCategoryFilter" onchange="renderKontenTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="ALL">Semua Kategori</option>
+                            </select>
+
+                            <input
+                                type="text"
+                                id="kontenSearchInput"
+                                oninput="renderKontenTable()"
+                                placeholder="Cari instansi / URL..."
+                                class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-56"
+                            />
+                        </div>
                     </div>
-                </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                                <th class="py-3.5 px-4">Subdomain</th>
-                                <th class="py-3.5 px-3">Kategori</th>
-                                <th class="py-3.5 px-3">Akses &amp; SSL</th>
-                                <th class="py-3.5 px-3 text-center">CMS</th>
-                                <th class="py-3.5 px-3 text-center">Visi Misi</th>
-                                <th class="py-3.5 px-3 text-center">Struktur Org</th>
-                                <th class="py-3.5 px-3 text-center">Jumlah SPP</th>
-                                <th class="py-3.5 px-3">Update Berita</th>
-                                <th class="py-3.5 px-4 text-right">Audit Terakhir</th>
-                            </tr>
-                        </thead>
-                        <tbody id="auditTableBody" class="divide-y divide-slate-800/80 text-xs">
-                            <tr>
-                                <td colspan="9" class="py-8 text-center text-slate-500">Memuat data dari NocoDB...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 px-4">Instansi / Portal</th>
+                                    <th class="py-3.5 px-3">Kategori</th>
+                                    <th class="py-3.5 px-3">Status Keaktifan</th>
+                                    <th class="py-3.5 px-3">Post Terakhir</th>
+                                    <th class="py-3.5 px-3 text-center">Umur (Hari)</th>
+                                    <th class="py-3.5 px-3">Sumber Deteksi</th>
+                                    <th class="py-3.5 px-4 text-right">Waktu Cek</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kontenTableBody" class="divide-y divide-slate-800/80 text-xs">
+                                <tr>
+                                    <td colspan="7" class="py-8 text-center text-slate-500">Memuat data keaktifan konten dari NocoDB...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
         </main>
 
         <!-- Footer -->
@@ -223,12 +343,31 @@
                 baseUrl: "https://datahub.denpasarkota.go.id",
                 auditSharedViewId: "04e67e79-7f18-4c81-9b4f-979b3e7dfb32",
                 masterSharedViewId: "fe974751-43e1-4421-8997-af6af113f3b7",
+                kontenSharedViewId: "cba400cf-78ab-4720-9066-75a3760a228a",
             };
 
             let allRows = [];
+            let allKontenRows = [];
             let activeFilter = "all";
             let complianceChartInstance = null;
             let sppChartInstance = null;
+
+            function switchMainTab(tab) {
+                const isTeknis = tab === "teknis";
+                document.getElementById("mainTab-teknis").classList.toggle("hidden", !isTeknis);
+                document.getElementById("mainTab-konten").classList.toggle("hidden", isTeknis);
+
+                const btnTeknis = document.getElementById("mainTabBtn-teknis");
+                const btnKonten = document.getElementById("mainTabBtn-konten");
+
+                if (isTeknis) {
+                    btnTeknis.className = "px-4 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400 transition";
+                    btnKonten.className = "px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
+                } else {
+                    btnKonten.className = "px-4 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400 transition";
+                    btnTeknis.className = "px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
+                }
+            }
 
             function showBanner(msg) {
                 const banner = document.getElementById("statusBanner");
@@ -248,7 +387,6 @@
                     .replace(/\/+$/, "");
             }
 
-            // Cek kolom aktif: jika kolom aktif disembunyikan di view master (undefined), tetap loloskan
             function isMasterActive(row) {
                 const hasAktifKey = Object.prototype.hasOwnProperty.call(row, "aktif") || Object.prototype.hasOwnProperty.call(row, "Aktif") || Object.prototype.hasOwnProperty.call(row, "AKTIF");
                 if (!hasAktifKey) return true;
@@ -256,19 +394,15 @@
                 return val === true || val === 1 || String(val).toLowerCase() === "true" || String(val) === "1";
             }
 
-            // Ambil semua baris per 100 record (pagination) dari Public Shared View NocoDB
             async function fetchAllSharedViewRows(baseUrl, viewId) {
                 const cleanBase = baseUrl.replace(/\/+$/, "");
                 const pageSize = 100;
                 let offset = 0;
                 let results = [];
-
-                // Coba endpoint v2 terlebih dahulu, jika 404 otomatis pindah ke v1
                 let apiVersion = "v2";
 
                 while (true) {
                     const path = apiVersion === "v2" ? `/api/v2/public/shared-view/${viewId}/rows?limit=${pageSize}&offset=${offset}` : `/api/v1/db/public/shared-view/${viewId}/rows?limit=${pageSize}&offset=${offset}`;
-
                     const resp = await fetch(`${cleanBase}${path}`);
 
                     if (resp.status === 404 && apiVersion === "v2" && offset === 0) {
@@ -293,19 +427,18 @@
                 return results;
             }
 
-            // Ambil hanya record terbaru per domain berdasarkan timestamp / Id
-            function deduplicateLatestByDomain(records) {
+            function deduplicateLatestByKey(records, keyFn, tsFn) {
                 const map = new Map();
                 for (const r of records) {
-                    const key = normalizeDomain(r.domain);
+                    const key = keyFn(r);
                     if (!key) continue;
                     const existing = map.get(key);
                     if (!existing) {
                         map.set(key, r);
                         continue;
                     }
-                    const currTs = new Date(String(r.timestamp || "").replace(" ", "T")).getTime() || 0;
-                    const prevTs = new Date(String(existing.timestamp || "").replace(" ", "T")).getTime() || 0;
+                    const currTs = new Date(String(tsFn(r) || "").replace(" ", "T")).getTime() || 0;
+                    const prevTs = new Date(String(tsFn(existing) || "").replace(" ", "T")).getTime() || 0;
                     if (currTs > prevTs || (currTs === prevTs && Number(r.Id || r.id || 0) > Number(existing.Id || existing.id || 0))) {
                         map.set(key, r);
                     }
@@ -314,13 +447,17 @@
             }
 
             async function loadDashboardData() {
-                const { baseUrl, auditSharedViewId, masterSharedViewId } = NOCODB_CONFIG;
+                const { baseUrl, auditSharedViewId, masterSharedViewId, kontenSharedViewId } = NOCODB_CONFIG;
 
                 try {
                     hideBanner();
                     document.getElementById("lastSyncBadge").textContent = "Update: Memuat...";
 
-                    const [auditList, masterList] = await Promise.all([fetchAllSharedViewRows(baseUrl, auditSharedViewId), fetchAllSharedViewRows(baseUrl, masterSharedViewId)]);
+                    const [auditList, masterList, kontenList] = await Promise.all([
+                        fetchAllSharedViewRows(baseUrl, auditSharedViewId),
+                        fetchAllSharedViewRows(baseUrl, masterSharedViewId),
+                        fetchAllSharedViewRows(baseUrl, kontenSharedViewId).catch(() => []),
+                    ]);
 
                     // 1. Petakan master domain yang aktif
                     const activeMasterMap = new Map();
@@ -334,8 +471,12 @@
                         }
                     }
 
-                    // 2. Ambil audit terbaru per domain, lalu filter hanya yang ada di master aktif
-                    const latestAuditRows = deduplicateLatestByDomain(auditList);
+                    // 2. Audit Teknis & CMS
+                    const latestAuditRows = deduplicateLatestByKey(
+                        auditList,
+                        (r) => normalizeDomain(r.domain),
+                        (r) => r.timestamp
+                    );
                     allRows = latestAuditRows
                         .filter((r) => activeMasterMap.has(normalizeDomain(r.domain)))
                         .map((r) => {
@@ -347,16 +488,27 @@
                             };
                         });
 
+                    // 3. Audit Keaktifan Konten
+                    const latestKontenRows = deduplicateLatestByKey(
+                        kontenList,
+                        (r) => normalizeDomain(r.url_portal),
+                        (r) => r.waktu_cek
+                    );
+                    allKontenRows = latestKontenRows
+                        .filter((r) => activeMasterMap.size === 0 || activeMasterMap.has(normalizeDomain(r.url_portal)))
+                        .sort((a, b) => (Number(b.umur_konten_hari ?? -1)) - (Number(a.umur_konten_hari ?? -1)));
+
                     if (allRows.length === 0) {
                         showBanner(
-                            `<strong>Data kosong setelah pencocokan:</strong> Ditemukan ${masterList.length} baris master & ${auditList.length} baris audit, namun 0 yang cocok. Pastikan kolom <code>domain</code> tampil pada kedua Public Shared View di NocoDB.`,
+                            `<strong>Data kosong setelah pencocokan:</strong> Ditemukan ${masterList.length} baris master & ${auditList.length} baris audit, namun 0 yang cocok. Pastikan kolom <code>domain</code> tampil pada kedua Public Shared View di NocoDB.`
                         );
                     }
 
                     updateDashboard();
+                    updateKontenDashboard();
                 } catch (err) {
                     console.error("NocoDB Fetch Error:", err);
-                    showBanner(`<strong>Gagal memuat data NocoDB (${err.message}):</strong> Pastikan kedua link Public Shared View aktif di NocoDB dan mengizinkan akses dari GitHub Pages (CORS).`);
+                    showBanner(`<strong>Gagal memuat data NocoDB (${err.message}):</strong> Pastikan link Public Shared View aktif di NocoDB dan mengizinkan akses dari GitHub Pages (CORS).`);
                     document.getElementById("lastSyncBadge").textContent = "Update: Gagal memuat";
                 }
             }
@@ -389,6 +541,9 @@
                 return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
             }
 
+            // =========================================================================
+            // TAB 1 RENDERING (TEKNIS & CMS)
+            // =========================================================================
             function updateDashboard() {
                 const total = allRows.length;
                 const accessibleCount = allRows.filter((r) => r.ACESSIBLE === "Ok" && r.HTTPS === "Ok").length;
@@ -462,9 +617,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         cutout: "68%",
-                        plugins: {
-                            legend: { display: false },
-                        },
+                        plugins: { legend: { display: false } },
                     },
                 });
 
@@ -493,19 +646,10 @@
                         indexAxis: "y",
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                        },
+                        plugins: { legend: { display: false } },
                         scales: {
-                            x: {
-                                beginAtZero: true,
-                                ticks: { color: "#94a3b8", precision: 0 },
-                                grid: { color: "#1e293b" },
-                            },
-                            y: {
-                                ticks: { color: "#e2e8f0", font: { size: 11 } },
-                                grid: { display: false },
-                            },
+                            x: { beginAtZero: true, ticks: { color: "#94a3b8", precision: 0 }, grid: { color: "#1e293b" } },
+                            y: { ticks: { color: "#e2e8f0", font: { size: 11 } }, grid: { display: false } },
                         },
                     },
                 });
@@ -598,6 +742,93 @@
                     .join("");
             }
 
+            // =========================================================================
+            // TAB 2 RENDERING (AUDIT KEAKTIFAN KONTEN)
+            // =========================================================================
+            function updateKontenDashboard() {
+                const total = allKontenRows.length;
+                const aktif = allKontenRows.filter((r) => r.status_keaktifan === "Aktif (< 30 Hari)").length;
+                const perhatian = allKontenRows.filter((r) => r.status_keaktifan === "Perlu Perhatian (30-60 Hari)").length;
+                const pasif = allKontenRows.filter((r) => r.status_keaktifan === "Pasif (> 60 Hari)").length;
+                const unreadable = total - aktif - perhatian - pasif;
+
+                document.getElementById("kpiKontenAktif").textContent = aktif;
+                document.getElementById("kpiKontenAktifPct").textContent = total ? `${Math.round((aktif / total) * 100)}%` : "0%";
+                document.getElementById("kpiKontenPerhatian").textContent = perhatian;
+                document.getElementById("kpiKontenPerhatianPct").textContent = total ? `${Math.round((perhatian / total) * 100)}%` : "0%";
+                document.getElementById("kpiKontenPasif").textContent = pasif;
+                document.getElementById("kpiKontenPasifPct").textContent = total ? `${Math.round((pasif / total) * 100)}%` : "0%";
+                document.getElementById("kpiKontenUnreadable").textContent = unreadable;
+                document.getElementById("kpiKontenTotal").textContent = `dari ${total} portal`;
+
+                const select = document.getElementById("kontenCategoryFilter");
+                const current = select.value;
+                const categories = [...new Set(allKontenRows.map((r) => r.kategori).filter(Boolean))];
+                select.innerHTML = '<option value="ALL">Semua Kategori</option>' + categories.map((c) => `<option value="${c}">${c}</option>`).join("");
+                if (categories.includes(current)) select.value = current;
+
+                renderKontenTable();
+            }
+
+            function badgeStatusKonten(status) {
+                if (status === "Aktif (< 30 Hari)") {
+                    return '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">Aktif (&lt; 30 Hr)</span>';
+                }
+                if (status === "Perlu Perhatian (30-60 Hari)") {
+                    return '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-medium">Perhatian (30-60 Hr)</span>';
+                }
+                if (status === "Pasif (> 60 Hari)") {
+                    return '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 font-medium">Pasif (&gt; 60 Hr)</span>';
+                }
+                return '<span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium">Tidak Terbaca</span>';
+            }
+
+            function renderKontenTable() {
+                const search = document.getElementById("kontenSearchInput").value.toLowerCase().trim();
+                const status = document.getElementById("kontenStatusFilter").value;
+                const cat = document.getElementById("kontenCategoryFilter").value;
+                const tbody = document.getElementById("kontenTableBody");
+
+                const filtered = allKontenRows.filter((r) => {
+                    const textMatch = `${r.nama_instansi || ""} ${r.url_portal || ""}`.toLowerCase();
+                    if (search && !textMatch.includes(search)) return false;
+                    if (status !== "ALL" && r.status_keaktifan !== status) return false;
+                    if (cat !== "ALL" && r.kategori !== cat) return false;
+                    return true;
+                });
+
+                if (!filtered.length) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">Tidak ada data keaktifan konten yang sesuai filter.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = filtered
+                    .map((r) => {
+                        const url = r.url_portal || "#";
+                        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-4 font-medium text-indigo-300">
+              <a href="${url}" target="_blank" rel="noopener" class="hover:underline flex items-center gap-1.5">
+                ${r.nama_instansi || normalizeDomain(url)}
+                <span class="text-[10px] text-slate-500">↗</span>
+              </a>
+            </td>
+            <td class="py-3.5 px-3">
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">${r.kategori || "-"}</span>
+            </td>
+            <td class="py-3.5 px-3">${badgeStatusKonten(r.status_keaktifan)}</td>
+            <td class="py-3.5 px-3 text-slate-300">${r.tanggal_post_terakhir || "-"}</td>
+            <td class="py-3.5 px-3 text-center font-semibold ${Number(r.umur_konten_hari) > 60 ? "text-rose-400" : Number(r.umur_konten_hari) > 30 ? "text-amber-400" : "text-slate-300"}">
+              ${r.umur_konten_hari !== null && r.umur_konten_hari !== undefined ? `${r.umur_konten_hari} hr` : "-"}
+            </td>
+            <td class="py-3.5 px-3 text-slate-400">${r.sumber_deteksi || "-"}</td>
+            <td class="py-3.5 px-4 text-right text-slate-400 whitespace-nowrap">${formatWitaDate(r.waktu_cek)}</td>
+          </tr>
+        `;
+                    })
+                    .join("");
+            }
+
             function showSppDetail(domain, sppRaw) {
                 document.getElementById("sppModalTitle").textContent = `Standar Pelayanan Publik (SPP)`;
                 document.getElementById("sppModalSubtitle").textContent = domain;
@@ -617,7 +848,7 @@
             <span class="text-indigo-400 font-semibold">${i + 1}.</span>
             <span>${item}</span>
           </div>
-        `,
+        `
                         )
                         .join("");
                 }
