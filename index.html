@@ -50,7 +50,7 @@
             </div>
 
             <!-- Main Navigation Tabs -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 border-t border-slate-800/60 pt-2">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap gap-2 border-t border-slate-800/60 pt-2">
                 <button
                     id="mainTabBtn-teknis"
                     onclick="switchMainTab('teknis')"
@@ -64,6 +64,13 @@
                     class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition"
                 >
                     📰 Audit Keaktifan Konten
+                </button>
+                <button
+                    id="mainTabBtn-operator"
+                    onclick="switchMainTab('operator')"
+                    class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition"
+                >
+                    👥 Data Operator
                 </button>
             </div>
         </header>
@@ -315,6 +322,105 @@
                     <div id="kontenPagination" class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"></div>
                 </section>
             </div>
+
+            <!-- ================================================================= -->
+            <!-- TAB 3: DATA OPERATOR & KONTAK                                     -->
+            <!-- ================================================================= -->
+            <div id="mainTab-operator" class="hidden space-y-6">
+                <!-- KPI Cards Operator -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Data Lengkap</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiOpLengkap" class="text-3xl font-bold text-emerald-400">0</h2>
+                            <span id="kpiOpLengkapPct" class="text-xs text-emerald-400/80">0%</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Nama &amp; kontak operator valid</p>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Nama Operator Kosong</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiOpNoNama" class="text-3xl font-bold text-rose-400">0</h2>
+                            <span class="text-xs text-slate-400">portal</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Belum ada PIC tertulis</p>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Kontak Kosong</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiOpNoKontak" class="text-3xl font-bold text-amber-400">0</h2>
+                            <span class="text-xs text-slate-400">portal</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Nomor HP/WA belum diisi</p>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Format Tidak Valid</p>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h2 id="kpiOpInvalid" class="text-3xl font-bold text-slate-300">0</h2>
+                            <span id="kpiOpTotal" class="text-xs text-slate-400">dari 0 aktif</span>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Panjang digit di luar 9–15</p>
+                    </div>
+                </section>
+
+                <!-- Data Table Operator -->
+                <section class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
+                    <div class="p-5 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div>
+                            <h3 class="text-base font-semibold text-white">Daftar Kelengkapan Operator Portal</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Monitoring status ketersediaan data operator portal • Identitas & kontak disembunyikan</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="opStatusFilter" onchange="operatorPage=1; renderOperatorTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="ALL">Semua Status</option>
+                                <option value="INCOMPLETE">Belum Lengkap (Semua Masalah)</option>
+                                <option value="NO_NAMA">Nama Operator Kosong</option>
+                                <option value="NO_KONTAK">Kontak Operator Kosong</option>
+                                <option value="INVALID">Format Kontak Tidak Valid</option>
+                                <option value="COMPLETE">Lengkap</option>
+                            </select>
+
+                            <select id="opCategoryFilter" onchange="operatorPage=1; renderOperatorTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="ALL">Semua Kategori</option>
+                            </select>
+
+                            <input
+                                type="text"
+                                id="opSearchInput"
+                                oninput="operatorPage=1; renderOperatorTable()"
+                                placeholder="Cari instansi / domain..."
+                                class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-60"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 px-4">Instansi / Subdomain</th>
+                                    <th class="py-3.5 px-3">Kategori</th>
+                                    <th class="py-3.5 px-3">Nama Operator</th>
+                                    <th class="py-3.5 px-3">Kontak Operator</th>
+                                    <th class="py-3.5 px-4 text-right">Status Data</th>
+                                </tr>
+                            </thead>
+                            <tbody id="operatorTableBody" class="divide-y divide-slate-800/80 text-xs">
+                                <tr>
+                                    <td colspan="5" class="py-8 text-center text-slate-500">Memuat data operator dari NocoDB...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination Tab Operator -->
+                    <div id="operatorPagination" class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"></div>
+                </section>
+            </div>
         </main>
 
         <!-- Footer -->
@@ -360,13 +466,16 @@
             const PAGE_SIZE = 10;
             let teknisPage = 1;
             let kontenPage = 1;
+            let operatorPage = 1;
 
             let allRows = [];
             let allKontenRows = [];
+            let allOperatorRows = [];
             let activeFilter = "all";
             let activeMainTab = "teknis";
             let lastTeknisSync = "-";
             let lastKontenSync = "-";
+            let lastOperatorSync = "-";
             let complianceChartInstance = null;
             let sppChartInstance = null;
 
@@ -415,35 +524,44 @@
                 renderKontenTable();
             }
 
+            function goToOperatorPage(page) {
+                operatorPage = page;
+                renderOperatorTable();
+            }
+
             function updateSyncBadge() {
                 const badge = document.getElementById("lastSyncBadge");
                 if (activeMainTab === "teknis") {
                     badge.textContent = lastTeknisSync !== "-"
                         ? `Audit Teknis Terakhir: ${formatWitaDate(lastTeknisSync)} WITA`
                         : "Audit Teknis Terakhir: -";
-                } else {
+                } else if (activeMainTab === "konten") {
                     badge.textContent = lastKontenSync !== "-"
                         ? `Audit Konten Terakhir: ${formatWitaDate(lastKontenSync)} WITA`
                         : "Audit Konten Terakhir: -";
+                } else {
+                    badge.textContent = lastOperatorSync !== "-"
+                        ? `Data Operator Dimuat: ${lastOperatorSync} WITA`
+                        : "Data Operator Dimuat: -";
                 }
             }
 
             function switchMainTab(tab) {
                 activeMainTab = tab;
                 const isTeknis = tab === "teknis";
+                const isKonten = tab === "konten";
+                const isOperator = tab === "operator";
+
                 document.getElementById("mainTab-teknis").classList.toggle("hidden", !isTeknis);
-                document.getElementById("mainTab-konten").classList.toggle("hidden", isTeknis);
+                document.getElementById("mainTab-konten").classList.toggle("hidden", !isKonten);
+                document.getElementById("mainTab-operator").classList.toggle("hidden", !isOperator);
 
-                const btnTeknis = document.getElementById("mainTabBtn-teknis");
-                const btnKonten = document.getElementById("mainTabBtn-konten");
+                const activeCls = "px-4 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400 transition";
+                const inactiveCls = "px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
 
-                if (isTeknis) {
-                    btnTeknis.className = "px-4 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400 transition";
-                    btnKonten.className = "px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
-                } else {
-                    btnKonten.className = "px-4 py-2 text-xs font-semibold border-b-2 border-indigo-500 text-indigo-400 transition";
-                    btnTeknis.className = "px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
-                }
+                document.getElementById("mainTabBtn-teknis").className = isTeknis ? activeCls : inactiveCls;
+                document.getElementById("mainTabBtn-konten").className = isKonten ? activeCls : inactiveCls;
+                document.getElementById("mainTabBtn-operator").className = isOperator ? activeCls : inactiveCls;
 
                 updateSyncBadge();
             }
@@ -470,7 +588,29 @@
                 const hasAktifKey = Object.prototype.hasOwnProperty.call(row, "aktif") || Object.prototype.hasOwnProperty.call(row, "Aktif") || Object.prototype.hasOwnProperty.call(row, "AKTIF");
                 if (!hasAktifKey) return true;
                 const val = row.aktif ?? row.Aktif ?? row.AKTIF;
-                return val === true || val === 1 || String(val).toLowerCase() === "true" || String(val) === "1";
+                return val === true || val === 1 || String(val).toLowerCase() === "true" || String(val) === "1" || String(val).toLowerCase() === "ya";
+            }
+
+            function mapOperatorRows(masterList) {
+                return masterList
+                    .filter((m) => isMasterActive(m))
+                    .map((m) => {
+                        const namaOp = String(m.nama_operator || "").trim();
+                        const kontakRaw = String(m.kontak_operator || "").trim();
+                        const kontakDigits = kontakRaw.replace(/[^0-9]/g, "");
+                        const namaValid = namaOp !== "" && namaOp !== "-" && namaOp.toLowerCase() !== "null";
+                        const kontakAda = kontakRaw !== "" && kontakRaw !== "-" && kontakRaw.toLowerCase() !== "null";
+                        const kontakValid = kontakAda && kontakDigits.length >= 9 && kontakDigits.length <= 15;
+                        return {
+                            opd: String(m.opd || m.nama_instansi || "-").trim(),
+                            domain: normalizeDomain(m.domain),
+                            kategori: String(m.kategori || m.Kategori || "Lainnya").trim(),
+                            namaValid,
+                            kontakAda,
+                            kontakValid,
+                            isComplete: namaValid && kontakValid,
+                        };
+                    });
             }
 
             async function fetchAllSharedViewRows(baseUrl, viewId) {
@@ -525,6 +665,20 @@
                 return Array.from(map.values());
             }
 
+            function formatNowWita() {
+                const parts = new Intl.DateTimeFormat("en-CA", {
+                    timeZone: "Asia/Makassar",
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                }).formatToParts(new Date());
+                const get = (type) => parts.find((p) => p.type === type)?.value || "";
+                return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+            }
+
             async function loadDashboardData() {
                 const { baseUrl, auditSharedViewId, masterSharedViewId, kontenSharedViewId } = NOCODB_CONFIG;
 
@@ -577,6 +731,10 @@
                         .filter((r) => activeMasterMap.size === 0 || activeMasterMap.has(normalizeDomain(r.url_portal)))
                         .sort((a, b) => Number(b.umur_konten_hari ?? -1) - Number(a.umur_konten_hari ?? -1));
 
+                    // 4. Data Operator & Kontak (hanya status, tanpa mengekspos nama/nomor asli)
+                    allOperatorRows = mapOperatorRows(masterList);
+                    lastOperatorSync = formatNowWita();
+
                     if (allRows.length === 0) {
                         showBanner(
                             `<strong>Data kosong setelah pencocokan:</strong> Ditemukan ${masterList.length} baris master & ${auditList.length} baris audit, namun 0 yang cocok. Pastikan kolom <code>domain</code> tampil pada kedua Public Shared View di NocoDB.`
@@ -585,8 +743,10 @@
 
                     teknisPage = 1;
                     kontenPage = 1;
+                    operatorPage = 1;
                     updateDashboard();
                     updateKontenDashboard();
+                    updateOperatorDashboard();
                 } catch (err) {
                     console.error("NocoDB Fetch Error:", err);
                     showBanner(`<strong>Gagal memuat data NocoDB (${err.message}):</strong> Pastikan link Public Shared View aktif di NocoDB dan mengizinkan akses dari GitHub Pages (CORS).`);
@@ -632,7 +792,7 @@
                                 };
                             });
                         updateDashboard();
-                    } else {
+                    } else if (activeMainTab === "konten") {
                         const kontenList = await fetchAllSharedViewRows(baseUrl, kontenSharedViewId).catch(() => []);
                         const latestKontenRows = deduplicateLatestByKey(
                             kontenList,
@@ -643,6 +803,10 @@
                             .filter((r) => activeMasterMap.size === 0 || activeMasterMap.has(normalizeDomain(r.url_portal)))
                             .sort((a, b) => Number(b.umur_konten_hari ?? -1) - Number(a.umur_konten_hari ?? -1));
                         updateKontenDashboard();
+                    } else {
+                        allOperatorRows = mapOperatorRows(masterList);
+                        lastOperatorSync = formatNowWita();
+                        updateOperatorDashboard();
                     }
 
                     updateSyncBadge();
@@ -990,6 +1154,101 @@
                     .join("");
 
                 renderPaginationControls("kontenPagination", kontenPage, filtered.length, "goToKontenPage");
+            }
+
+            // =========================================================================
+            // TAB 3 RENDERING (DATA OPERATOR & KONTAK - HANYA BADGE STATUS)
+            // =========================================================================
+            function updateOperatorDashboard() {
+                const total = allOperatorRows.length;
+                const lengkap = allOperatorRows.filter((r) => r.isComplete).length;
+                const noNama = allOperatorRows.filter((r) => !r.namaValid).length;
+                const noKontak = allOperatorRows.filter((r) => !r.kontakAda).length;
+                const invalid = allOperatorRows.filter((r) => r.kontakAda && !r.kontakValid).length;
+
+                document.getElementById("kpiOpLengkap").textContent = lengkap;
+                document.getElementById("kpiOpLengkapPct").textContent = total ? `${((lengkap / total) * 100).toFixed(1).replace(".", ",")}%` : "0%";
+                document.getElementById("kpiOpNoNama").textContent = noNama;
+                document.getElementById("kpiOpNoKontak").textContent = noKontak;
+                document.getElementById("kpiOpInvalid").textContent = invalid;
+                document.getElementById("kpiOpTotal").textContent = `dari ${total} aktif`;
+
+                const select = document.getElementById("opCategoryFilter");
+                const current = select.value;
+                const categories = [...new Set(allOperatorRows.map((r) => r.kategori).filter(Boolean))];
+                select.innerHTML = '<option value="ALL">Semua Kategori</option>' + categories.map((c) => `<option value="${c}">${c}</option>`).join("");
+                if (categories.includes(current)) select.value = current;
+
+                renderOperatorTable();
+            }
+
+            function renderOperatorTable() {
+                const search = document.getElementById("opSearchInput").value.toLowerCase().trim();
+                const status = document.getElementById("opStatusFilter").value;
+                const cat = document.getElementById("opCategoryFilter").value;
+                const tbody = document.getElementById("operatorTableBody");
+
+                const filtered = allOperatorRows.filter((r) => {
+                    const hay = `${r.opd} ${r.domain}`.toLowerCase();
+                    if (search && !hay.includes(search)) return false;
+                    if (cat !== "ALL" && r.kategori !== cat) return false;
+                    if (status === "COMPLETE" && !r.isComplete) return false;
+                    if (status === "INCOMPLETE" && r.isComplete) return false;
+                    if (status === "NO_NAMA" && r.namaValid) return false;
+                    if (status === "NO_KONTAK" && r.kontakAda) return false;
+                    if (status === "INVALID" && !(r.kontakAda && !r.kontakValid)) return false;
+                    return true;
+                });
+
+                if (!filtered.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-500">Tidak ada data operator yang sesuai filter.</td></tr>';
+                    renderPaginationControls("operatorPagination", 1, 0, "goToOperatorPage");
+                    return;
+                }
+
+                const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+                if (operatorPage > totalPages) operatorPage = totalPages;
+                const pageRows = filtered.slice((operatorPage - 1) * PAGE_SIZE, operatorPage * PAGE_SIZE);
+
+                tbody.innerHTML = pageRows
+                    .map((r) => {
+                        const namaBadge = r.namaValid
+                            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-medium">Sudah Ada</span>'
+                            : '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[11px] font-medium">Belum Diisi</span>';
+
+                        const kontakBadge = r.kontakValid
+                            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-medium">Sudah Ada</span>'
+                            : r.kontakAda
+                                ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[11px] font-medium">Format Tidak Valid</span>'
+                                : '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[11px] font-medium">Belum Diisi</span>';
+
+                        let badge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">Lengkap</span>';
+                        if (!r.namaValid && !r.kontakAda) {
+                            badge = '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 font-medium">Nama &amp; Kontak Kosong</span>';
+                        } else if (!r.namaValid) {
+                            badge = '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 font-medium">Nama Kosong</span>';
+                        } else if (!r.kontakAda) {
+                            badge = '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-medium">Kontak Kosong</span>';
+                        } else if (!r.kontakValid) {
+                            badge = '<span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30 font-medium">Format Invalid</span>';
+                        }
+
+                        return `
+                            <tr class="hover:bg-slate-800/40 transition">
+                                <td class="py-3.5 px-4">
+                                    <div class="font-medium text-white">${r.opd}</div>
+                                    <a href="https://${r.domain}" target="_blank" rel="noopener" class="text-[11px] text-indigo-400 hover:underline">${r.domain || "-"}</a>
+                                </td>
+                                <td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">${r.kategori}</span></td>
+                                <td class="py-3.5 px-3">${namaBadge}</td>
+                                <td class="py-3.5 px-3">${kontakBadge}</td>
+                                <td class="py-3.5 px-4 text-right">${badge}</td>
+                            </tr>
+                        `;
+                    })
+                    .join("");
+
+                renderPaginationControls("operatorPagination", operatorPage, filtered.length, "goToOperatorPage");
             }
 
             function showSppDetail(domain, sppRaw) {
