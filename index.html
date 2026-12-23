@@ -174,14 +174,14 @@
                                 <button onclick="setFilter('complete')" id="tab-complete" class="filter-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white">Lengkap</button>
                             </div>
 
-                            <select id="categoryFilter" onchange="renderTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+                            <select id="categoryFilter" onchange="teknisPage=1; renderTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
                                 <option value="ALL">Semua Kategori</option>
                             </select>
 
                             <input
                                 type="text"
                                 id="searchInput"
-                                oninput="renderTable()"
+                                oninput="teknisPage=1; renderTable()"
                                 placeholder="Cari subdomain..."
                                 class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-56"
                             />
@@ -210,6 +210,9 @@
                             </tbody>
                         </table>
                     </div>
+
+                    <!-- Pagination Tab Teknis -->
+                    <div id="teknisPagination" class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"></div>
                 </section>
             </div>
 
@@ -265,7 +268,7 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
-                            <select id="kontenStatusFilter" onchange="renderKontenTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+                            <select id="kontenStatusFilter" onchange="kontenPage=1; renderKontenTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
                                 <option value="ALL">Semua Status</option>
                                 <option value="Pasif (> 60 Hari)">Pasif (&gt; 60 Hari)</option>
                                 <option value="Perlu Perhatian (30-60 Hari)">Perlu Perhatian (30-60 Hari)</option>
@@ -273,15 +276,15 @@
                                 <option value="Feed Tidak Terbaca">Feed Tidak Terbaca</option>
                             </select>
 
-                            <select id="kontenCategoryFilter" onchange="renderKontenTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+                            <select id="kontenCategoryFilter" onchange="kontenPage=1; renderKontenTable()" class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
                                 <option value="ALL">Semua Kategori</option>
                             </select>
 
                             <input
                                 type="text"
                                 id="kontenSearchInput"
-                                oninput="renderKontenTable()"
-                                placeholder="Cari instansi / URL..."
+                                oninput="kontenPage=1; renderKontenTable()"
+                                placeholder="Cari URL portal..."
                                 class="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-56"
                             />
                         </div>
@@ -291,7 +294,7 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                                    <th class="py-3.5 px-4">Instansi / Portal</th>
+                                    <th class="py-3.5 px-4">URL Portal</th>
                                     <th class="py-3.5 px-3">Kategori</th>
                                     <th class="py-3.5 px-3">Status Keaktifan</th>
                                     <th class="py-3.5 px-3">Post Terakhir</th>
@@ -307,6 +310,9 @@
                             </tbody>
                         </table>
                     </div>
+
+                    <!-- Pagination Tab Konten -->
+                    <div id="kontenPagination" class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"></div>
                 </section>
             </div>
         </main>
@@ -351,6 +357,10 @@
                 kontenSharedViewId: "cba400cf-78ab-4720-9066-75a3760a228a",
             };
 
+            const PAGE_SIZE = 10;
+            let teknisPage = 1;
+            let kontenPage = 1;
+
             let allRows = [];
             let allKontenRows = [];
             let activeFilter = "all";
@@ -359,6 +369,51 @@
             let lastKontenSync = "-";
             let complianceChartInstance = null;
             let sppChartInstance = null;
+
+            function renderPaginationControls(containerId, currentPage, totalItems, onPageChangeFnName) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+
+                const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+                if (totalItems <= PAGE_SIZE) {
+                    container.innerHTML = totalItems > 0 ? `<span>Menampilkan semua ${totalItems} data</span>` : "";
+                    return;
+                }
+
+                const start = (currentPage - 1) * PAGE_SIZE + 1;
+                const end = Math.min(currentPage * PAGE_SIZE, totalItems);
+
+                let buttons = "";
+                buttons += `<button onclick="${onPageChangeFnName}(${currentPage - 1})" ${currentPage === 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition">‹ Prev</button>`;
+
+                for (let p = 1; p <= totalPages; p++) {
+                    if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
+                        const activeClass = p === currentPage
+                            ? "bg-indigo-600 text-white border-indigo-500 font-semibold"
+                            : "bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800";
+                        buttons += `<button onclick="${onPageChangeFnName}(${p})" class="px-2.5 py-1 rounded-md border ${activeClass} transition">${p}</button>`;
+                    } else if (p === currentPage - 2 || p === currentPage + 2) {
+                        buttons += `<span class="px-1 text-slate-500">...</span>`;
+                    }
+                }
+
+                buttons += `<button onclick="${onPageChangeFnName}(${currentPage + 1})" ${currentPage === totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition">Next ›</button>`;
+
+                container.innerHTML = `
+                    <span>Menampilkan <strong class="text-slate-200">${start}–${end}</strong> dari <strong class="text-slate-200">${totalItems}</strong> data</span>
+                    <div class="flex flex-wrap items-center gap-1.5">${buttons}</div>
+                `;
+            }
+
+            function goToTeknisPage(page) {
+                teknisPage = page;
+                renderTable();
+            }
+
+            function goToKontenPage(page) {
+                kontenPage = page;
+                renderKontenTable();
+            }
 
             function updateSyncBadge() {
                 const badge = document.getElementById("lastSyncBadge");
@@ -528,6 +583,8 @@
                         );
                     }
 
+                    teknisPage = 1;
+                    kontenPage = 1;
                     updateDashboard();
                     updateKontenDashboard();
                 } catch (err) {
@@ -741,6 +798,7 @@
 
             function setFilter(mode) {
                 activeFilter = mode;
+                teknisPage = 1;
                 document.querySelectorAll(".filter-tab").forEach((btn) => {
                     btn.classList.remove("bg-indigo-600", "text-white", "font-medium");
                     btn.classList.add("text-slate-400");
@@ -772,10 +830,15 @@
 
                 if (!filtered.length) {
                     tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-500">Tidak ada subdomain yang sesuai dengan filter.</td></tr>';
+                    renderPaginationControls("teknisPagination", 1, 0, "goToTeknisPage");
                     return;
                 }
 
-                tbody.innerHTML = filtered
+                const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+                if (teknisPage > totalPages) teknisPage = totalPages;
+                const pageRows = filtered.slice((teknisPage - 1) * PAGE_SIZE, teknisPage * PAGE_SIZE);
+
+                tbody.innerHTML = pageRows
                     .map((r) => {
                         const isUp = r.ACESSIBLE === "Ok";
                         const isSsl = r.HTTPS === "Ok";
@@ -824,6 +887,8 @@
         `;
                     })
                     .join("");
+
+                renderPaginationControls("teknisPagination", teknisPage, filtered.length, "goToTeknisPage");
             }
 
             // =========================================================================
@@ -890,10 +955,15 @@
 
                 if (!filtered.length) {
                     tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">Tidak ada data keaktifan konten yang sesuai filter.</td></tr>';
+                    renderPaginationControls("kontenPagination", 1, 0, "goToKontenPage");
                     return;
                 }
 
-                tbody.innerHTML = filtered
+                const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+                if (kontenPage > totalPages) kontenPage = totalPages;
+                const pageRows = filtered.slice((kontenPage - 1) * PAGE_SIZE, kontenPage * PAGE_SIZE);
+
+                tbody.innerHTML = pageRows
                     .map((r) => {
                         const url = r.url_portal || "#";
                         return `
@@ -918,6 +988,8 @@
         `;
                     })
                     .join("");
+
+                renderPaginationControls("kontenPagination", kontenPage, filtered.length, "goToKontenPage");
             }
 
             function showSppDetail(domain, sppRaw) {
