@@ -900,7 +900,7 @@
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-3.5 px-4 font-medium text-indigo-300">
               <a href="${url}" target="_blank" rel="noopener" class="hover:underline flex items-center gap-1.5">
-                ${r.nama_instansi || normalizeDomain(url)}
+                ${normalizeDomain(url) || r.url_portal || "-"}
                 <span class="text-[10px] text-slate-500">↗</span>
               </a>
             </td>
